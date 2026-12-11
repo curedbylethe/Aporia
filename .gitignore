@@ -10,3 +10,8 @@ node_modules/
 *.log
 *.vsix
 *.zip
+
+.projectmem/events.jsonl
+.projectmem/watch.pid
+.projectmem/watch.log
+.projectmem/structure.json
