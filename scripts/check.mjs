@@ -135,5 +135,19 @@ const checkPython = spawnSync('python3',['-c','import tomllib,sys;[tomllib.load(
 if(checkPython.status===0)checks+=4;
 else if(checkPython.error?.code==='ENOENT') console.log('Optional Python TOML parser unavailable; TOML parser test skipped');
 else throw new Error(`TOML parsing failed: ${checkPython.stderr}`);
+const agentDoc=read('docs/AGENT-STANDARDS.md');
+const agentHeads=[...agentDoc.matchAll(/^### (S\d+)\..*$/gm)];
+eq(agentHeads.map(m=>m[1]).sort(),['S11','S2','S4','S5','S9'],'agent standards first cut is S2, S4, S5, S9, S11 only');
+for(const [i,head] of agentHeads.entries()){
+  const seg=agentDoc.slice(head.index, agentHeads[i+1]?.index ?? agentDoc.indexOf('\n## ',head.index));
+  ok(/MUST|SHOULD|MAY/.test(head[0]),`${head[1]} missing normative level`);
+  for(const field of ['Statement:','Rationale:','Evidence:','Sources:','Verification:'])
+    ok(new RegExp(`${field} \\S`).test(seg),`${head[1]} missing ${field}`);
+  ok(/E[1-4]/.test(seg),`${head[1]} missing evidence grade`);
+}
+for(const state of ['idle','briefing','planning','awaiting approval','running','waiting on user','interrupted','blocked','expired','completed with evidence','failed','rolled back'])
+  ok(agentDoc.includes(`| ${state} |`),`run state ${state} missing`);
+ok(!/#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})\b|rgb\(|var\(--/.test(agentDoc),'agent standards stay value-free: no hex, rgb, or token values');
+ok(agentDoc.slice(agentDoc.indexOf('## Agent run state model'),agentDoc.indexOf('## Artifact contracts')).includes('colour alone'),'run states distinguishable without colour');
 console.log(`aporia: ${checks} structural assertions passed; ${htmlCount} standalone HTML pages verified`);
 console.log(`aporia: ${contrast.size} WCAG pairs passed`);
