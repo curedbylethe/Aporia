@@ -11,6 +11,10 @@ node_modules/
 *.vsix
 *.zip
 
+.projectmem/events.jsonl
+.projectmem/watch.pid
+.projectmem/watch.log
+.projectmem/structure.json
 site-output/
 packages/agent-skill/dist/
 __pycache__/

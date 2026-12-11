@@ -1,0 +1,41 @@
+{
+  "document": {
+    "color": "#EDE4D3",
+    "margin": 2
+  },
+  "heading": {
+    "color": "#EDE4D3",
+    "bold": true
+  },
+  "link": {
+    "color": "#D87975",
+    "underline": true
+  },
+  "link_text": {
+    "color": "#D87975"
+  },
+  "code": {
+    "color": "#D2C7AE",
+    "background_color": "#252826"
+  },
+  "code_block": {
+    "color": "#EDE4D3",
+    "background_color": "#252826",
+    "margin": 2
+  },
+  "block_quote": {
+    "color": "#A9A394",
+    "indent": 1,
+    "indent_token": "│ "
+  },
+  "emph": {
+    "italic": true
+  },
+  "strong": {
+    "bold": true
+  },
+  "horizontal_rule": {
+    "color": "#393D39",
+    "format": "────────"
+  }
+}

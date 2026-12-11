@@ -85,6 +85,10 @@ for(const m of ['paper','ink']){
   ok(alacritty.includes('[colors.normal]')&&alacritty.includes('[colors.bright]'),`Alacritty ${m} sections`);
   const wez=read(`dist/wezterm/lacuna-${m}.lua`);
   ok(wez.includes('return {') && wez.includes('brights = {'),`WezTerm ${m} output`);
+  const glow=json(`dist/glow/lacuna-${m}.json`);
+  eq(glow.document.color,sem['fg.primary'][m],`Glow ${m} foreground`);
+  eq(glow.heading.color,sem['syntax.markup-heading'][m],`Glow ${m} heading`);
+  eq(glow.link.color,sem['link.default'][m],`Glow ${m} link`);
 }
 const zed=json('dist/zed/lacuna.json');
 eq(zed.$schema,'https://zed.dev/schema/themes/v0.2.0.json','Zed published schema version');

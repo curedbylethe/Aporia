@@ -28,7 +28,7 @@ The canonical [tokens](aporia/tokens.json) own values and the [rulebook](aporia/
 | Zed | [Native capture](docs/screenshots/native/zed-paper.png) | [Native capture](docs/screenshots/native/zed-ink.png) |
 | Kitty | [Native capture](docs/screenshots/native/kitty-paper.png) | [Native capture](docs/screenshots/native/kitty-ink.png) |
 
-See [capture provenance](docs/screenshots/) for host versions, fixture files and states. Use the [installation guide](docs/INSTALL.md) for Helix, Zed, VS Code, Kitty, Ghostty, Alacritty and WezTerm. Web consumers can use [the generated CSS and JSON](dist/web/).
+See [capture provenance](docs/screenshots/) for host versions, fixture files and states. Use the [installation guide](docs/INSTALL.md) for Helix, Zed, VS Code, Kitty, Ghostty, Alacritty, WezTerm and Glow. Web consumers can use [the generated CSS and JSON](dist/web/).
 
 ## Build and verify
 

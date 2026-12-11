@@ -11,6 +11,7 @@ All paths below start at the repository root after `npm run build`. Both **Paper
 | Ghostty | `~/.config/ghostty/themes/` | `theme = lacuna-ink` |
 | Alacritty | `~/.config/alacritty/themes/` | import the relevant TOML file |
 | WezTerm | `~/.config/wezterm/colors/` | `require('colors.lacuna-ink')` |
+| Glow | `~/.config/glow/` | `glow --style ~/.config/glow/lacuna-ink.json README.md` |
 
 ## Helix
 
@@ -122,6 +123,16 @@ return config
 ```
 
 If your configuration file is located elsewhere (such as `~/.wezterm.lua`), move the `colors/` folder alongside it or add that directory to Lua's module search path.
+
+## Glow
+
+```sh
+mkdir -p ~/.config/glow
+cp dist/glow/lacuna-*.json ~/.config/glow/
+glow --style ~/.config/glow/lacuna-ink.json README.md
+```
+
+Replace `ink` with `paper` for the light theme.
 
 ## Web applications
 

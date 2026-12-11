@@ -175,7 +175,22 @@ function wezterm(m) {
   ].join('\n'));
 }
 
-for (const m of modes) { vscode(m); kitty(m); ghostty(m); alacritty(m); wezterm(m); }
+function glow(m) {
+  const c=r=>color(m,r);
+  write(`glow/lacuna-${m}.json`,json({
+    document:{color:c('fg.primary'),margin:2},
+    heading:{color:c('syntax.markup-heading'),bold:true},
+    link:{color:c('link.default'),underline:true},
+    link_text:{color:c('link.default')},
+    code:{color:c('syntax.markup-code'),background_color:c('bg.surface')},
+    code_block:{color:c('fg.primary'),background_color:c('bg.surface'),margin:2},
+    block_quote:{color:c('fg.secondary'),indent:1,indent_token:'│ '},
+    emph:{italic:true},strong:{bold:true},
+    horizontal_rule:{color:c('border.decorative'),format:'────────'},
+  }));
+}
+
+for (const m of modes) { vscode(m); kitty(m); ghostty(m); alacritty(m); wezterm(m); glow(m); }
 const extensionPkg = {
   name:'lacuna-theme', displayName:'Lacuna — Aporia Themes',
   description:'Lacuna Paper and Lacuna Ink color themes generated from Aporia design tokens.',
