@@ -15,3 +15,6 @@ node_modules/
 .projectmem/watch.pid
 .projectmem/watch.log
 .projectmem/structure.json
+site-output/
+packages/agent-skill/dist/
+__pycache__/
