@@ -14,7 +14,7 @@ const pages = [
   'DESIGN.md', 'AGENTS.md', 'docs/PHILOSOPHY.md', 'docs/COMPOSITION.md',
   'docs/TYPOGRAPHY.md', 'docs/EDITORIAL.md', 'docs/INTERFACE.md', 'docs/TERMINAL.md',
   'docs/DATA-VISUALIZATION.md', 'docs/VOICE.md', 'docs/ANTI-PATTERNS.md',
-  'docs/decisions/README.md', ...Array.from({ length: 8 }, (_, index) =>
+  'docs/decisions/README.md', ...Array.from({ length: 9 }, (_, index) =>
     `docs/decisions/${String(index + 1).padStart(3, '0')}.md`),
   'docs/screenshots/README.md', 'docs/INSTALL.md', 'aporia/RULES.md',
   'docs/ARCHITECTURE.md', 'docs/QA.md', 'references/CAPTURES.md', 'packages/agent-skill/README.md', 'CONTRIBUTING.md',
