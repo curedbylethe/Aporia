@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Recorded DDR-009: Aporia is the method, Lacuna is the first identity package. Defined the two-axis scope tags (METHOD/EDIT/UI/PLATFORM and IDENTITY/LACUNA) that supersede CORE for new proposals.
+
 ## 0.2.0 · 2026-11-28
 
 - Documented the design philosophy, mode selection, composition and accessibility.
