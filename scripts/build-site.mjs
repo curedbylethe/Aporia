@@ -12,7 +12,7 @@ for (const name of ['site', 'assets', 'references', 'previews/dist', 'previews/f
 
 const pages = [
   'DESIGN.md', 'AGENTS.md', 'docs/PHILOSOPHY.md', 'docs/COMPOSITION.md',
-  'docs/TYPOGRAPHY.md', 'docs/EDITORIAL.md', 'docs/INTERFACE.md', 'docs/TERMINAL.md',
+  'docs/TYPOGRAPHY.md', 'docs/EDITORIAL.md', 'docs/INTERFACE.md', 'docs/AGENT-STANDARDS.md', 'docs/TERMINAL.md',
   'docs/DATA-VISUALIZATION.md', 'docs/VOICE.md', 'docs/ANTI-PATTERNS.md',
   'docs/decisions/README.md', ...Array.from({ length: 9 }, (_, index) =>
     `docs/decisions/${String(index + 1).padStart(3, '0')}.md`),

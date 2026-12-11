@@ -40,6 +40,7 @@ Ink translate the identity into editor and terminal themes.
 | Make a printable or instructional document | [Editorial](docs/EDITORIAL.md) | [Résumé](references/editorial/resume/), [Field manual](references/editorial/field-manual/) |
 | Build documentation or teaching material | [Editorial](docs/EDITORIAL.md), [Interface](docs/INTERFACE.md) | [Study guide](references/documentation/study-guide/) |
 | Design a single-purpose tool | [Interface](docs/INTERFACE.md) | [Instrument](references/interface/instrument/) |
+| Oversee an agent run, gate or report | [Agent standards](docs/AGENT-STANDARDS.md), [Interface](docs/INTERFACE.md) | [Instrument](references/interface/instrument/) |
 | Design a dense application | [Interface](docs/INTERFACE.md), [Visualizing data](docs/DATA-VISUALIZATION.md) | [Dashboard](references/interface/dense-dashboard/) |
 | Design a terminal workflow | [Terminal](docs/TERMINAL.md) | [Process review](references/terminal/process-review/) |
 | Frame a product or architecture decision | [Editorial](docs/EDITORIAL.md), [Visualizing data](docs/DATA-VISUALIZATION.md) | [Architecture proposal](references/editorial/proposal/) |
