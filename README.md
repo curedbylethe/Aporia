@@ -31,6 +31,7 @@ Open **[`previews/dist/index.html`](previews/dist/index.html)** in a browser to 
 | Ghostty | [`dist/ghostty/`](dist/ghostty/) | Configure a named theme, or system light/dark pair |
 | Alacritty | [`dist/alacritty/`](dist/alacritty/) | Import `lacuna-{paper,ink}.toml` |
 | WezTerm | [`dist/wezterm/`](dist/wezterm/) | Load the generated Lua colors table |
+| Glow | [`dist/glow/`](dist/glow/) | Pass `lacuna-{paper,ink}.json` to `--style` |
 | Web / other clients | [`dist/web/`](dist/web/) | CSS variables + resolved JSON and JavaScript |
 
 **Detailed, copy-ready commands:** [docs/INSTALL.md](docs/INSTALL.md)
