@@ -1,8 +1,13 @@
 # Designing with Aporia
 
-Aporia is an archival, documentary design system. Its identity comes from the
-way information is organized, prioritized and presented. Lacuna Paper and Lacuna
-Ink translate the identity into editor and terminal themes.
+Aporia is a value-free design method. Adopting it gives every artifact a
+structured brief (audience, purpose and primary task first), gates
+consequential actions in proportion to risk, and ends a run with verifiable
+evidence instead of a success claim. The method carries no visual values.
+Adopt it in Engentic with `Design: Aporia`. An identity package chosen per
+repository — Lacuna in this repository, a project identity, or none —
+supplies colour, type and geometry. Lacuna Paper and Lacuna Ink are that
+first identity package's editor and terminal themes.
 
 ## Design a new artifact
 
