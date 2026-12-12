@@ -294,6 +294,12 @@ try {
   const evidenceLedger = JSON.parse(fs.readFileSync(evidenceLedgerPath, 'utf8'));
   eq(evidenceLedger.entries[0].evidence, 'captures/panel-desktop.png', 'hook re-edit preserves recorded ledger evidence path');
   eq([evidenceLedger.entries[0].captured, evidenceLedger.entries[0].reviewed], [true, true], 'hook re-edit preserves captured and reviewed marks');
+  const plainPath = path.join(tmpDir, 'README.md');
+  fs.writeFileSync(plainPath, '# not UI\n');
+  const nonUiLedgerPath = path.join(tmpDir, 'non-ui-ledger.json');
+  const nonUiRun = spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--hook', 'claude-code', '--ledger', nonUiLedgerPath], { input: JSON.stringify({ tool_name: 'Edit', tool_input: { file_path: plainPath } }), encoding: 'utf8' });
+  eq(nonUiRun.status, 0, 'hook exits 0 on a non-UI edit');
+  eq(fs.existsSync(nonUiLedgerPath), false, 'hook does not create a ledger on a non-UI edit');
   const codexRun = spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--hook', 'codex'], { input: JSON.stringify({ tool_name: 'apply_patch', tool_input: { command: `*** Begin Patch\n*** Update File: ${badPath}\n*** End Patch` } }), encoding: 'utf8' });
   eq(codexRun.status, 2, 'UI detector Codex hook exits 2 on patch findings');
   ok(codexRun.stderr.includes('zoom-disabled'), 'Codex hook scans the patched file on disk');
