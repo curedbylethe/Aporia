@@ -25,9 +25,11 @@ at that root. Copy or symlink both files there first.
   directory (for example `.opencode/plugin/`). It registers an
   `execute.after` handler, extracts the edited file defensively from
   known input field names, runs the same CLI, and throws the findings
-  as an `Error`. Whether OpenCode surfaces a thrown `execute.after`
-  error to the model is **unverified** on current builds; the handler
-  logic itself is exercised by `opencode/smoke.mjs`
+  as an `Error`. Confirmed live on OpenCode v2.5.1 (2026-12-13): a
+  thrown `execute.after` error surfaces to the model as the tool
+  call's error, with the findings as the error text; the file edit
+  itself still lands. The handler logic is also exercised by
+  `opencode/smoke.mjs`
   (`node adapters/opencode/smoke.mjs` from the repo root).
 
 ## Rules and attribution

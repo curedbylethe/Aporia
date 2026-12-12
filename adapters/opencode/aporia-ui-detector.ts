@@ -1,7 +1,7 @@
 // Opt-in OpenCode plugin: after a tool executes, run the deterministic UI
 // detector on the edited file and throw its findings as an Error.
-// Best-effort surfacing: whether OpenCode shows a thrown execute.after
-// error to the model is unverified on current builds (see docs/decisions/016.md).
+// Confirmed live on OpenCode v2.5.1 (2026-12-13): the thrown error
+// surfaces to the model as the tool call's error (see docs/decisions/016.md).
 // The file intentionally uses no TypeScript-only syntax so the smoke
 // harness can import it under bun or Node type-stripping.
 
