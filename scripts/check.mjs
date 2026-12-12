@@ -183,7 +183,7 @@ const stagesDoc=read('docs/STAGES.md');
 for(const stage of ['Research','Plan','Implement','Review','Learn']) ok(stagesDoc.includes(`| ${stage} |`),`stage ${stage} missing`);
 const productDoc=read('PRODUCT.md');
 for(const field of ['## Users','## Purpose','## Positioning','## Operating context','## Constraints','## Brand commitments','## Principles','## Accessibility']) ok(stagesDoc.includes(field.slice(3))&&productDoc.includes(field),`PRODUCT field missing: ${field}`);
-for(const phrase of ['docs/design-decisions/','DESIGN-TBD','specified only','Build it only once a hook or review','Markdown state list','rendered evidence','Review findings','evidence path','`design` marker']) ok(stagesDoc.includes(phrase),`stages doc missing phrase: ${phrase}`);
+for(const phrase of ['docs/design-decisions/','DESIGN-TBD','hook upserts','scripts/surface-ledger.schema.json','Markdown state list','rendered evidence','Review findings','evidence path','`design` marker']) ok(stagesDoc.includes(phrase),`stages doc missing phrase: ${phrase}`);
 ok(!/#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})\b|rgb\(|var\(--/.test(stagesDoc),'stages doc stays value-free: no hex, rgb, or token values');
 for(const stage of ['aporia-research','aporia-plan','aporia-implement','aporia-review','aporia-learn']){
   const skill=read(`packages/agent-skill/skills/${stage}/SKILL.md`);
@@ -274,5 +274,15 @@ try {
   eq(fileRun.status, 2, 'UI detector CLI exits 2 on findings');
   ok(fileRun.stderr.includes('zoom-disabled'), 'UI detector CLI prints findings to stderr');
 } finally { fs.rmSync(tmpDir, { recursive: true, force: true }); }
+const claudeAdapter = read('adapters/claude-code/aporia-ui-detector.json');
+ok(claudeAdapter.includes('PostToolUse') && claudeAdapter.includes('--hook claude-code') && claudeAdapter.includes('--ledger surface-ledger.json'), 'Claude Code adapter wires detector hook with ledger');
+const codexAdapter = read('adapters/codex/aporia-ui-detector.json');
+ok(codexAdapter.includes('PostToolUse') && codexAdapter.includes('--hook codex') && codexAdapter.includes('--ledger surface-ledger.json'), 'Codex adapter wires detector hook with ledger');
+const opencodeAdapter = read('adapters/opencode/aporia-ui-detector.ts');
+ok(opencodeAdapter.includes('execute.after') && opencodeAdapter.includes('scripts/ui-detector.mjs'), 'OpenCode adapter registers execute.after on the detector');
+ok(read('adapters/README.md').includes('excluded until devalued'), 'adapters README states style-bound exclusion');
+ok(read('adapters/README.md').includes('Vercel web-interface-guidelines (MIT)'), 'adapters README cites Vercel attribution');
+ok(read('docs/decisions/016.md').startsWith('# DDR-016 · Deterministic UI detector and surface ledger'), 'DDR-016 title');
+ok(read('scripts/package-skill.mjs').includes("cpSync('adapters'"), 'package-skill ships adapters');
 console.log(`aporia: ${checks} structural assertions passed; ${htmlCount} standalone HTML pages verified`);
 console.log(`aporia: ${contrast.size} WCAG pairs passed`);

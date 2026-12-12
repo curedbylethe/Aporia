@@ -30,4 +30,8 @@ cpSync('assets/fonts', `${target}/assets/fonts`, { recursive: true });
 cpSync('AGENTS.md', `${target}/AGENTS.md`);
 cpSync('aporia/RULES.md', `${target}/aporia/RULES.md`);
 cpSync('aporia/tokens.json', `${target}/aporia/tokens.json`);
+mkdirSync(`${target}/scripts`, { recursive: true });
+cpSync('scripts/ui-detector.mjs', `${target}/scripts/ui-detector.mjs`);
+cpSync('scripts/surface-ledger.schema.json', `${target}/scripts/surface-ledger.schema.json`);
+cpSync('adapters', `${target}/adapters`, { recursive: true });
 console.log(`Packaged ${target}`);
