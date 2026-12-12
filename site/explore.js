@@ -1,5 +1,5 @@
 const filter = document.querySelector('#token-filter');
-const readingEdition = document.querySelector('#reading-mode');
+const readingEdition = document.querySelector('#reading-edition');
 const roles = document.querySelector('#roles');
 const roleCount = document.querySelector('#role-count');
 

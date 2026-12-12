@@ -179,6 +179,10 @@ ok(resolved.contrast.every(pair=>['paper','ink'].includes(pair.edition)&&!('mode
 ok(read('AGENTS.md').includes('Ink edition')&&!read('AGENTS.md').includes('reading mode'),'presentation choice named edition in AGENTS.md');
 ok(read('docs/decisions/008.md').startsWith('# DDR-008 · Digital reading editions'),'DDR-008 title names editions');
 ok(read('docs/decisions/013.md').includes('Paper and Ink are editions, not modes'),'DDR-013 records editions, not modes');
+ok(resolved.exemptions.every(entry=>['ink','both'].includes(entry.edition)&&!('mode' in entry)),'resolved exemption entries use edition key');
+const rulesDoc=read('aporia/RULES.md');
+ok(rulesDoc.includes('either edition')&&rulesDoc.includes('per edition')&&rulesDoc.includes('core editions')&&!rulesDoc.includes('core modes'),'RULES names Paper and Ink editions');
+ok(read('site/explore.js').includes("querySelector('#reading-edition')")&&read('site/index.html').includes('id="reading-edition"'),'site reading toggle selector matches edition id');
 const designMd=read('DESIGN.md');
 ok(designMd.startsWith('---\nversion: alpha\nname: Lacuna\n'),'DESIGN.md frontmatter missing');
 ok(designMd.includes('Generated from `aporia/tokens.json` by `npm run build`'),'DESIGN.md generated-source note missing');
