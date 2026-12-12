@@ -3,8 +3,9 @@
 Thin host adapters for the deterministic UI detector
 (`scripts/ui-detector.mjs`). Each adapter runs the same CLI after a file
 edit and feeds findings back through the host's post-tool channel:
-exit code 2 with one `file:line rule: fix` line per finding on stderr.
-Output never needs interaction. No external detector code is vendored;
+Claude Code and Codex get exit code 2 with one `file:line rule: fix`
+line per finding on stderr; the OpenCode plugin throws the same lines
+as an `Error`. Output never needs interaction. No external detector code is vendored;
 only Node builtins and the repo's own script run.
 
 ## Install
@@ -63,6 +64,7 @@ hook is a live consumer of the surface ledger
 `docs/STAGES.md`). After each edit the hook upserts one entry per
 scanned surface: `surface`, `captured`, `reviewed`, `evidence`, and the
 `findings` for that scan. The hook only records findings
-(`captured`/`reviewed` stay false); marking a surface captured with
+(new entries start `captured`/`reviewed` false and existing marks
+are preserved); marking a surface captured with
 rendered evidence and reviewed is the review gate's job. A ledger
 write error never changes the hook exit code.
