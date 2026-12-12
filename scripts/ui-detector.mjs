@@ -74,8 +74,18 @@ export function detect(text, file) {
       if (RAW_PX.test(v)) push(m.index, 'raw-value');
     }
   }
-  for (const m of text.matchAll(/([a-zA-Z-]+)\s*:\s*var\(\s*--[\w-]+,\s*([^)]*)\)/g)) {
-    const [, prop, fallback] = m;
+  // Balanced scan: a [^)]* capture stops at rgb()/hsl() inside the fallback.
+  for (const m of text.matchAll(/([a-zA-Z-]+)\s*:\s*var\(\s*--[\w-]+,/g)) {
+    const [, prop] = m;
+    const start = m.index + m[0].length;
+    let depth = 1, end = start;
+    while (end < text.length && depth > 0) {
+      if (text[end] === '(') depth++;
+      else if (text[end] === ')') depth--;
+      if (depth > 0) end++;
+    }
+    if (depth !== 0) continue;
+    const fallback = text.slice(start, end);
     if (COLOR_PROPS.test(prop) || camelColor.test(prop)) {
       if (RAW_COLOR.test(fallback)) push(m.index, 'raw-value');
     } else if (SPACING_PROPS.test(prop) || camelSpacing.test(prop)) {
@@ -94,7 +104,7 @@ export function detect(text, file) {
     const [, attrs, inner] = m;
     if (/aria-label|aria-labelledby|\btitle\s*=/i.test(attrs)) continue;
     const textContent = inner.replace(/<[^>]*>/g, '').trim();
-    const named = /<img[^>]*\balt\s*=\s*["'][^"']+["']/i.test(inner)
+    const named = /<img[^>]*\balt\s*=\s*\{?\s*["'][^"']+["']/i.test(inner)
       || /<(?:svg|img)[^>]*\b(?:aria-label|aria-labelledby|title)\s*=/i.test(inner)
       || /<svg[^>]*>[\s\S]*?<title>[^<]+<\/title>/i.test(inner);
     if (!textContent && !named) push(m.index, 'icon-button-name');

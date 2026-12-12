@@ -264,6 +264,8 @@ ok(detector.validateLedger({ entries: [{ ...goodLedger.entries[0], findings: [{ 
 ok(detector.validateLedger({ entries: [], surprise: 1 }).length > 0, 'surface ledger rejects unknown top-level fields');
 ok(detector.validateLedger({ entries: [null] }).length > 0, 'surface ledger rejects null entries without throwing');
 eq(detector.detect('<button><img alt="Close"></button>', 'x.html'), [], 'icon button with img alt text passes');
+eq(detector.detect('<button><img alt={"Close"} /></button>', 'x.tsx'), [], 'icon button with JSX expression img alt text passes');
+eq(detector.detect("<button><img alt={'Close'} /></button>", 'x.tsx'), [], 'icon button with single-quoted JSX expression img alt text passes');
 ok(detector.detect('<button onClick={x}><Plus/></button>', 'x.tsx').some(f => f.rule === 'icon-button-name'), 'JSX icon button without a name is flagged');
 ok(detector.detect('<button onClick={() => close()}><Plus/></button>', 'x.tsx').some(f => f.rule === 'icon-button-name'), 'JSX icon button with an arrow-function prop is flagged');
 ok(detector.detect('<button onClick={() => close()}><svg></svg></button>', 'x.tsx').some(f => f.rule === 'icon-button-name'), 'JSX svg button with an arrow-function prop is flagged');
@@ -274,6 +276,9 @@ eq(detector.detect('.x { color: rgb(255 0 0 / 0.5); }', 'x.css').filter(f => f.r
 eq(detector.detect('.a {\ncolor: rgb(1, 2, 3);\n}\n', 'x.css').find(f => f.rule === 'raw-value')?.line, 2, 'colour at column 0 reports its own line');
 ok(detector.detect('<div style="margin: var(--space) 12px"></div>', 'x.html').some(f => f.rule === 'raw-value'), 'raw px beside a var() reference is flagged');
 ok(detector.detect('<div style="color: var(--fg, #fff)"></div>', 'x.html').some(f => f.rule === 'raw-value'), 'raw colour in a var() fallback is flagged');
+ok(detector.detect('<div style="color: var(--fg, rgb(1, 2, 3))"></div>', 'x.html').some(f => f.rule === 'raw-value'), 'raw rgb() in a var() fallback is flagged');
+ok(detector.detect('<div style="color: var(--fg, hsl(120, 50%, 50%))"></div>', 'x.html').some(f => f.rule === 'raw-value'), 'raw hsl() in a var() fallback is flagged');
+ok(detector.detect('<div style="color: var(--fg, var(--other, #fff))"></div>', 'x.html').some(f => f.rule === 'raw-value'), 'raw colour in a nested var() fallback is flagged');
 let ledger = { entries: [] };
 ledger = detector.upsertEntry(ledger, { surface: 'a.html', captured: false, reviewed: false, evidence: 'a.html', findings: [] });
 ledger = detector.upsertEntry(ledger, { surface: 'a.html', captured: true, reviewed: false, evidence: 'a.html', findings: [] });
