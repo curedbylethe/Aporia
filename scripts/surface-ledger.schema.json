@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aporia-surface-ledger",
+  "title": "Aporia surface ledger",
+  "description": "One entry per surface. The PostToolUse hook upserts entries in --ledger mode (captured/reviewed start false); the review gate reads and marks them. See docs/STAGES.md.",
+  "type": "object",
+  "required": ["entries"],
+  "properties": {
+    "entries": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "required": ["surface", "captured", "reviewed", "evidence"],
+      "properties": {
+        "surface": { "type": "string" },
+        "captured": { "type": "boolean" },
+        "reviewed": { "type": "boolean" },
+        "evidence": { "type": "string" },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["file", "line", "rule", "fix"],
+            "properties": {
+              "file": { "type": "string" },
+              "line": { "type": "integer", "minimum": 1 },
+              "rule": { "type": "string" },
+              "fix": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
