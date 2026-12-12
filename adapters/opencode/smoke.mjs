@@ -18,13 +18,14 @@ if (!fs.existsSync('scripts/ui-detector.mjs')) {
 
 let plugin;
 let via = 'direct .ts import';
+let fallbackDir;
 try {
   plugin = (await import('./aporia-ui-detector.ts')).default;
 } catch {
   // Node without type-stripping: the plugin is plain JS, so copy it to .mjs.
   via = 'copied plain-JS plugin to .mjs';
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aporia-opencode-smoke-'));
-  const copy = path.join(dir, 'aporia-ui-detector.mjs');
+  fallbackDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aporia-opencode-smoke-'));
+  const copy = path.join(fallbackDir, 'aporia-ui-detector.mjs');
   fs.copyFileSync('adapters/opencode/aporia-ui-detector.ts', copy);
   plugin = (await import(pathToFileURL(copy).href)).default;
 }
@@ -34,6 +35,8 @@ plugin.setup({ tool: { hook: (name, fn) => { handlers[name] = fn; } } });
 const handleAfter = handlers['execute.after'];
 if (!handleAfter) { console.error('SMOKE_FAIL plugin did not register execute.after'); process.exit(1); }
 
+const ledgerPath = 'surface-ledger.json';
+const priorLedger = fs.existsSync(ledgerPath) ? fs.readFileSync(ledgerPath, 'utf8') : null;
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aporia-opencode-smoke-'));
 try {
   const bad = path.join(dir, 'bad.html');
@@ -54,4 +57,6 @@ try {
   console.log(`SMOKE_OK execute.after handler threw findings for bad file, passed good file (via ${via})`);
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
+  if (fallbackDir) fs.rmSync(fallbackDir, { recursive: true, force: true });
+  if (priorLedger === null) fs.rmSync(ledgerPath, { force: true }); else fs.writeFileSync(ledgerPath, priorLedger);
 }
