@@ -265,6 +265,9 @@ ok(detector.validateLedger({ entries: [], surprise: 1 }).length > 0, 'surface le
 ok(detector.validateLedger({ entries: [null] }).length > 0, 'surface ledger rejects null entries without throwing');
 eq(detector.detect('<button><img alt="Close"></button>', 'x.html'), [], 'icon button with img alt text passes');
 ok(detector.detect('<button onClick={x}><Plus/></button>', 'x.tsx').some(f => f.rule === 'icon-button-name'), 'JSX icon button without a name is flagged');
+ok(detector.detect('<button onClick={() => close()}><Plus/></button>', 'x.tsx').some(f => f.rule === 'icon-button-name'), 'JSX icon button with an arrow-function prop is flagged');
+ok(detector.detect('<button onClick={() => close()}><svg></svg></button>', 'x.tsx').some(f => f.rule === 'icon-button-name'), 'JSX svg button with an arrow-function prop is flagged');
+eq(detector.detect('<button onClick={() => close()} aria-label="Close"><Plus/></button>', 'x.tsx'), [], 'named JSX button with an arrow-function prop passes');
 ok(detector.detect('<div style="margin: var(--space) 12px"></div>', 'x.html').some(f => f.rule === 'raw-value'), 'raw px beside a var() reference is flagged');
 ok(detector.detect('<div style="color: var(--fg, #fff)"></div>', 'x.html').some(f => f.rule === 'raw-value'), 'raw colour in a var() fallback is flagged');
 let ledger = { entries: [] };

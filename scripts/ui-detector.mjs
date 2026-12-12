@@ -84,7 +84,7 @@ export function detect(text, file) {
   for (const m of text.matchAll(/<meta[^>]*name\s*=\s*["']viewport["'][^>]*>/gi)) {
     if (/user-scalable\s*=\s*no|maximum-scale\s*=\s*1(?:\.0+)?(?![\d.])/i.test(m[0])) push(m.index, 'zoom-disabled');
   }
-  for (const m of text.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/gi)) {
+  for (const m of text.matchAll(/<button\b((?:=>|[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/button>/gi)) {
     const [, attrs, inner] = m;
     if (/aria-label|aria-labelledby|\btitle\s*=/i.test(attrs)) continue;
     const textContent = inner.replace(/<[^>]*>/g, '').trim();
