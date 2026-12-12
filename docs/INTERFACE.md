@@ -27,9 +27,9 @@ not remove the behavior here. Editorial has no posture.
 
 Daemonic rules:
 
-- Interact only through transient interruptions. Do not require the
+- Interact only through transient interruptions (S9). Do not require the
   person to watch the run or to keep a sovereign surface open.
-- An approval uses gate contents: the exact target, the parameters and
+- An approval uses gate contents, including the exact target, the parameters and
   what reversibility means in this case ([Agent standards](AGENT-STANDARDS.md)
   S4). Name the decision; do not pre-select approval.
 - Keep the run status visible during the run, and name who holds
