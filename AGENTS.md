@@ -12,7 +12,7 @@ first identity package's editor and terminal themes.
 ## Design a new artifact
 
 1. State the audience, the artifact's purpose and its primary task in one sentence.
-2. Choose Editorial or Interface. For a hybrid, name the regions governed by each.
+2. Choose Editorial or Interface from the task. Judge: reading to learn or do versus operating; dense structured work versus short query; frequency; medium; audience. For a hybrid, name the regions governed by each. Record the choice in the surface brief (full classifier: M9 in [Modes](docs/MODES.md)).
 3. Read [the rules](aporia/RULES.md) and [the philosophy](docs/PHILOSOPHY.md).
 4. Open the task-specific guide and one working reference from the table below.
 5. Arrange the content in reading or operating order before setting the visual hierarchy.
@@ -30,6 +30,7 @@ first identity package's editor and terminal themes.
 
 ## Choose a mode
 
+- Classify the mode from the task before choosing: reading versus operating, dense structured work versus short query, frequency, medium and audience decide; minimum sufficient interaction breaks ties (M9 in [Modes](docs/MODES.md)).
 - Editorial presents a reading sequence, explanation or argument. Begin with Paper.
 - Interface supports repeated work. Prioritize command paths, state feedback and data landmarks.
 - A dossier can contain an Interface benchmark switcher. Keep its surrounding narrative Editorial.

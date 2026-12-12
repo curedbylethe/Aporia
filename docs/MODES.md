@@ -251,6 +251,15 @@ Statement: choose Editorial or Interface from the task — reading to learn,
 reading to do, or operating — and use the minimum sufficient interaction for
 that task.
 
+Classifier criteria: reading to learn or reading to do versus operating;
+structured dense work versus a short query; frequency; medium; audience.
+Interface serves operating, dense structured or repeated work; Editorial
+serves reading and the short query a chat already answers. Minimum
+sufficient interaction breaks ties: choosing Interface when Editorial
+suffices pays generation time and load for no gain (E1). The classifier
+uses Editorial and Interface only — no Read, Persuade or Experience split
+until eval data exists (owner ruling 2026-12-12).
+
 Rationale: habit chooses wrong. In data analysis tasks 93.8% preferred
 generated UI; on daily queries the tested rate was 50.8% for generated UI
 versus 41.1% for chat. The task, not the author's habit, predicts which
@@ -263,8 +272,9 @@ reading to learn and reading to do).
 Sources: Chen et al. on generative interfaces; Sticht; Redish 1988; Aporia
 anti-patterns on imported styling.
 
-Verification: the brief states the task type and the artifact mode it
-selects, and the interaction level is the minimum the task needs.
+Verification: the brief states the task type, the artifact mode it
+selects and the classifier criteria behind it, and the interaction level
+is the minimum the task needs.
 
 ### M10. Hybrids declare region boundaries and the handoff rule — MUST
 
