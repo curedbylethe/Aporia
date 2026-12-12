@@ -35,7 +35,7 @@ aporia/tokens.json (Design Tokens-style aliases, OKLCH/sRGB)
                     │
                     └─ scripts/build-gallery.mjs
                           ├─ 24 standalone HTML specimens
-                          └─ searchable index with side-by-side modes
+                          └─ searchable index with side-by-side editions
 ```
 
 The adapter scripts may select a role by **name**, but may never introduce their own hex color. For systems that cannot encode translucent CSS colors (e.g., a border with `rgb(... / alpha)`), `build-platforms.mjs` composites the canonical color over the appropriate canvas into an opaque sRGB hex value.
@@ -43,7 +43,7 @@ The adapter scripts may select a role by **name**, but may never introduce their
 ### Color roles
 
 - `color.ref.*`: reusable color primitives.
-- `color.paper.*` / `color.ink.*`: semantic roles for each mode, with matching keys.
+- `color.paper.*` / `color.ink.*`: semantic roles for each edition, with matching keys.
 - `bg.*`, `fg.*`, `border.*`, `interactive.*`, `accent.*`, `link.*`, `status.*`, `editor.*`, `syntax.*`, `terminal.*`, `chart.*` are namespaced roles in the resolved output.
 - `terminal.ansi-0…15` are separately resolved, including canonical utility blue, magenta and cyan. They are functional terminal colors, not new decorative brand primaries.
 

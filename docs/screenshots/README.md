@@ -15,7 +15,7 @@ The [identity plate](aporia-identity.png) renders [site/identity.html](../../sit
 ## Reproduce native captures
 
 1. Install each generated theme using the [installation guide](../INSTALL.md).
-2. In Helix, open `previews/fixtures/resolve.ts`, disable LSP for this capture, enable cursor line and select the same text in both modes.
+2. In Helix, open `previews/fixtures/resolve.ts`, disable LSP for this capture, enable cursor line and select the same text in both editions.
 3. In Zed, open the same file, select the theme edition explicitly and keep buffer font size, scroll position and editor chrome stable.
 4. In Kitty, open a fresh window for each edition and run `python3 previews/fixtures/terminal.py`.
 5. Capture the host window. Record theme revision, host version, OS, fixture, visible states and any color-profile or rendering configuration. Use [QA](../QA.md) for release acceptance across additional states.

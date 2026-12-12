@@ -30,7 +30,7 @@ Ink translate the identity into editor and terminal themes.
 - A dossier can contain an Interface benchmark switcher. Keep its surrounding narrative Editorial.
 - A terminal is Interface. Use cell spacing, line weight, reverse video and textual states.
 - Input, blocking and control modes are separate layers from the artifact mode. Their rules, and the declaration rule (declare in the surface brief, never in product markup), are in [Modes](docs/MODES.md).
-- An optional Ink reading mode is a digital preference. Printed output uses Paper.
+- An optional Ink edition is a digital reading preference. Printed output uses Paper.
 
 ## Read by task
 

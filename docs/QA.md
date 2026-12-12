@@ -23,7 +23,7 @@ static documentation site for deployment.
 | Host | Manual checks |
 |---|---|
 | Helix | `:theme lacuna-paper` and `:theme lacuna-ink` work, no theme errors; syntax and selection; `ui.cursorline.primary` and active line number; errors/warnings; diagnostics; diffs; modal cursor shapes |
-| Zed | Theme family appears with both modes; syntax and LSP semantic tokens; selected text; active line; find matches; diagnostics; Git diff decorations; collaborator cursors |
+| Zed | Theme family appears with both editions; syntax and LSP semantic tokens; selected text; active line; find matches; diagnostics; Git diff decorations; collaborator cursors |
 | VS Code | Themes appear in Color Theme picker; TextMate and semantic token highlights; find, selection, cursor line, diff editor, problems, integrated terminal, search and sidebars |
 
 Open real `.ts`, `.rs`, `.go`, Markdown and mixed-language files. Compare Paper and Ink under the same content. Screenshot each tool with diagnostics, a visible multiline selection, Git change markers, multiple cursors and a search hit. Record host version, OS, color profile and screenshot provenance.
@@ -37,12 +37,12 @@ Open real `.ts`, `.rs`, `.go`, Markdown and mixed-language files. Compare Paper 
 | Alacritty | TOML import loads without warnings; normal/bright ANSI; cursor and selection |
 | WezTerm | Lua module loads, 16 ANSI colors present, cursor/selection and tabs |
 
-Run a truecolor test and an ANSI 0–15 matrix in both modes. For 256-color terminal sessions, note visible quantization differences. A browser snapshot is not sufficient to verify terminal rendering.
+Run a truecolor test and an ANSI 0–15 matrix in both editions. For 256-color terminal sessions, note visible quantization differences. A browser snapshot is not sufficient to verify terminal rendering.
 
 ## Gallery acceptance
 
-- [ ] Open `previews/dist/index.html` without a server; both mode panels appear.
-- [ ] Filter the specimen list by host, mode, language and kind.
+- [ ] Open `previews/dist/index.html` without a server; both edition panels appear.
+- [ ] Filter the specimen list by host, edition, language and kind.
 - [ ] Navigate to a specimen; all 24 combinations exist.
 - [ ] Active Host / Edition / Language / View are visibly marked.
 - [ ] Clicking Record expands its disclosure; role table shows actual generated values.
