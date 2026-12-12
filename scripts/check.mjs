@@ -149,5 +149,22 @@ for(const state of ['idle','briefing','planning','awaiting approval','running','
   ok(agentDoc.includes(`| ${state} |`),`run state ${state} missing`);
 ok(!/#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})\b|rgb\(|var\(--/.test(agentDoc),'agent standards stay value-free: no hex, rgb, or token values');
 ok(agentDoc.slice(agentDoc.indexOf('## Agent run state model'),agentDoc.indexOf('## Artifact contracts')).includes('colour alone'),'run states distinguishable without colour');
+const designMd=read('DESIGN.md');
+ok(designMd.startsWith('---\nversion: alpha\nname: Lacuna\n'),'DESIGN.md frontmatter missing');
+ok(designMd.includes('Generated from `aporia/tokens.json` by `npm run build`'),'DESIGN.md generated-source note missing');
+const solidHex=(mode,value)=>{
+  if(hex.test(value))return value.toUpperCase();
+  const match=/^rgb\(\s*(\d+)\s+(\d+)\s+(\d+)\s*\/\s*([\d.]+)\s*\)$/.exec(value);
+  ok(match,`DESIGN.md source ${mode} value not solid: ${value}`);
+  const bg=sem['bg.canvas'][mode]; const alpha=Number(match[4]);
+  return '#'+[1,2,3].map((i,j)=>Math.round(Number(match[i])*alpha+parseInt(bg.slice(1+2*j,3+2*j),16)*(1-alpha)).toString(16).padStart(2,'0')).join('').toUpperCase();
+};
+for(const entry of resolved.semantic)for(const m of ['paper','ink'])
+  ok(designMd.includes(`"${solidHex(m,entry[m])}"`),`DESIGN.md missing ${m}.${entry.key} value`);
+for(const name of Object.keys(resolved.typography))
+  ok(designMd.includes(`  ${name}:`),`DESIGN.md missing typography ${name}`);
+const designHeads=['## Overview','## Colors','## Typography','## Layout','## Shapes','## Motion & Micro-interaction','## Voice & Content Strategy','## Components',"## Do's and Don'ts"];
+const designPos=designHeads.map(h=>designMd.indexOf(`\n${h}\n`));
+ok(designPos.every((pos,i)=>pos>0&&(i===0||pos>designPos[i-1])),'DESIGN.md sections missing or out of order');
 console.log(`aporia: ${checks} structural assertions passed; ${htmlCount} standalone HTML pages verified`);
 console.log(`aporia: ${contrast.size} WCAG pairs passed`);

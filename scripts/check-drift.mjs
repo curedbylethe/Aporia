@@ -15,6 +15,7 @@ function digestTree(){
     }
   };
   for(const f of ['dist','previews/dist'])collect(f);
+  hash['DESIGN.md']=crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'DESIGN.md'))).digest('hex');
   return hash;
 }
 if (!fs.existsSync(path.join(root,'dist/web/tokens.resolved.json'))) throw new Error('Run npm run build first');
