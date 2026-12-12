@@ -279,6 +279,7 @@ ledger = detector.upsertEntry(ledger, { surface: 'a.html', captured: false, revi
 ledger = detector.upsertEntry(ledger, { surface: 'a.html', captured: true, reviewed: false, evidence: 'a.html', findings: [] });
 eq(ledger.entries.length, 1, 'surface ledger upsert dedupes by surface');
 eq(ledger.entries[0].captured, true, 'surface ledger upsert updates fields');
+eq(detector.upsertEntry({ entries: [null] }, { surface: 'a.html', captured: false, reviewed: false, evidence: 'a.html', findings: [] }).entries.map(e => e.surface), ['a.html'], 'surface ledger upsert drops null entries instead of throwing');
 const hookRun = spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--hook', 'claude-code'], { input: 'not json', encoding: 'utf8' });
 eq(hookRun.status, 0, 'UI detector hook exits 0 on malformed payload');
 const os = await import('node:os');
@@ -307,6 +308,15 @@ try {
   const nonUiRun = spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--hook', 'claude-code', '--ledger', nonUiLedgerPath], { input: JSON.stringify({ tool_name: 'Edit', tool_input: { file_path: plainPath } }), encoding: 'utf8' });
   eq(nonUiRun.status, 0, 'hook exits 0 on a non-UI edit');
   eq(fs.existsSync(nonUiLedgerPath), false, 'hook does not create a ledger on a non-UI edit');
+  for (const corrupt of ['null', '{"entries":[null]}', '{bad']) {
+    const corruptLedgerPath = path.join(tmpDir, 'corrupt-ledger.json');
+    fs.writeFileSync(corruptLedgerPath, corrupt);
+    const corruptRun = spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--files', badPath, '--ledger', corruptLedgerPath], { encoding: 'utf8' });
+    eq(corruptRun.status, 2, 'corrupt ledger does not change the CLI exit code on findings');
+    const corruptLedger = JSON.parse(fs.readFileSync(corruptLedgerPath, 'utf8'));
+    eq(detector.validateLedger(corruptLedger), [], 'corrupt ledger is normalised and validates after a scan');
+    eq(corruptLedger.entries.map(e => e.surface), [badPath], 'corrupt ledger records the scanned surface');
+  }
   const codexRun = spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--hook', 'codex'], { input: JSON.stringify({ tool_name: 'apply_patch', tool_input: { command: `*** Begin Patch\n*** Update File: ${badPath}\n*** End Patch` } }), encoding: 'utf8' });
   eq(codexRun.status, 2, 'UI detector Codex hook exits 2 on patch findings');
   ok(codexRun.stderr.includes('zoom-disabled'), 'Codex hook scans the patched file on disk');
