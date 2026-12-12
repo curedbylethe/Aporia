@@ -1,0 +1,17 @@
+{
+  "_comment": "Opt-in PostToolUse snippet for Codex hooks.json. Codex reports apply_patch edits as patch text without a file path, so the detector parses the patch file headers and scans those files on disk. Exit 2 findings on stderr are shown to Codex. Runs from the adopting repo root.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "apply_patch|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/ui-detector.mjs --hook codex --ledger surface-ledger.json",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

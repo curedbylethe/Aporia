@@ -1,0 +1,17 @@
+{
+  "_comment": "Opt-in PostToolUse snippet for Claude Code settings.json. Runs the deterministic UI detector from the adopting repo root; exit 2 findings on stderr are shown to Claude. Copies of scripts/ui-detector.mjs and scripts/surface-ledger.schema.json must sit at that root (see adapters/README.md).",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/ui-detector.mjs --hook claude-code --ledger surface-ledger.json",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
