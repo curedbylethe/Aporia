@@ -220,14 +220,14 @@ instructions. No control mode exists whose only enforcement is wording.
 
 ### M8. Give every interactive mode a non-interactive path and a documented exit for agents — MUST
 
-Layer: input, control.
+Layer: input.
 
 Statement: every interactive mode has a non-interactive path (a command, an
 API, a flag or a structured result) and a documented exit an agent can take
 without interactive steps.
 
-Rationale: interactive states trap agents. Interfaces designed for agents
-solved 10.7 points more tasks than human interactive interfaces in one
+Rationale: interactive states trap agents. An interface built for agents
+solved 10.7 points more SWE-bench instances than the shell alone in one
 benchmark, and terminal execution deadlock in interactive states is a
 documented failure class. A mode with no exit is a deadlock with a name.
 
@@ -250,9 +250,9 @@ reading to do, or operating — and use the minimum sufficient interaction for
 that task.
 
 Rationale: habit chooses wrong. In data analysis tasks 93.8% preferred
-generated UI; on daily queries the tested rates for chat were 50.8% and
-41.1%. The task, not the author's habit, predicts which artifact mode serves
-the reader.
+generated UI; on daily queries the tested rate was 50.8% for generated UI
+versus 41.1% for chat. The task, not the author's habit, predicts which
+artifact mode serves the reader.
 
 Evidence: E1 (Chen et al. on generated interfaces); E2 (application
 documentation on when richer display modes help); E3 (Sticht; Redish on
