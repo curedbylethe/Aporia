@@ -293,9 +293,9 @@ try {
   ok(codexRun.stderr.includes('zoom-disabled'), 'Codex hook scans the patched file on disk');
 } finally { fs.rmSync(tmpDir, { recursive: true, force: true }); }
 const rootLedger = path.join(root, 'surface-ledger.json');
-const hadRootLedger = fs.existsSync(rootLedger);
+const priorLedger = fs.existsSync(rootLedger) ? fs.readFileSync(rootLedger, 'utf8') : null;
 const smokeRun = spawnSync(process.execPath, [path.join(root, 'adapters/opencode/smoke.mjs')], { cwd: root, encoding: 'utf8' });
-if (!hadRootLedger) fs.rmSync(rootLedger, { force: true });
+if (priorLedger === null) fs.rmSync(rootLedger, { force: true }); else fs.writeFileSync(rootLedger, priorLedger);
 eq(smokeRun.status, 0, 'OpenCode adapter smoke harness passes in the gate');
 ok((smokeRun.stdout + smokeRun.stderr).includes('SMOKE_OK'), 'OpenCode smoke harness reports handler success');
 const claudeAdapter = read('adapters/claude-code/aporia-ui-detector.json');
