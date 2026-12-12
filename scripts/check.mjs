@@ -288,6 +288,12 @@ try {
   const writtenLedger = JSON.parse(fs.readFileSync(ledgerPath, 'utf8'));
   eq(detector.validateLedger(writtenLedger), [], 'hook-written ledger validates against the schema');
   eq(writtenLedger.entries.map(e => e.surface), [badPath], 'hook ledger records the scanned surface');
+  const evidenceLedgerPath = path.join(tmpDir, 'evidence-ledger.json');
+  fs.writeFileSync(evidenceLedgerPath, JSON.stringify({ entries: [{ surface: badPath, captured: true, reviewed: true, evidence: 'captures/panel-desktop.png', findings: [] }] }));
+  spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--hook', 'claude-code', '--ledger', evidenceLedgerPath], { input: JSON.stringify({ tool_name: 'Edit', tool_input: { file_path: badPath } }), encoding: 'utf8' });
+  const evidenceLedger = JSON.parse(fs.readFileSync(evidenceLedgerPath, 'utf8'));
+  eq(evidenceLedger.entries[0].evidence, 'captures/panel-desktop.png', 'hook re-edit preserves recorded ledger evidence path');
+  eq([evidenceLedger.entries[0].captured, evidenceLedger.entries[0].reviewed], [true, true], 'hook re-edit preserves captured and reviewed marks');
   const codexRun = spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--hook', 'codex'], { input: JSON.stringify({ tool_name: 'apply_patch', tool_input: { command: `*** Begin Patch\n*** Update File: ${badPath}\n*** End Patch` } }), encoding: 'utf8' });
   eq(codexRun.status, 2, 'UI detector Codex hook exits 2 on patch findings');
   ok(codexRun.stderr.includes('zoom-disabled'), 'Codex hook scans the patched file on disk');
