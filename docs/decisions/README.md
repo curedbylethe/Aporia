@@ -13,3 +13,4 @@
 - [DDR-011 · Four-layer mode model](011.md)
 - [DDR-012 · Interface posture](012.md)
 - [DDR-013 · Paper and Ink are editions, not modes](013.md)
+- [DDR-014 · Stage model and two-tier design records](014.md)

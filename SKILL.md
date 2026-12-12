@@ -1,16 +1,20 @@
 ---
 name: aporia-design
-description: Design and review web documents, interfaces and terminal tools using the Aporia design system and Lacuna themes.
+description: Aporia design method, run as five stage-scoped skills. Start at the stage the task is in.
 ---
 
-# Aporia design workflow
+# Aporia design method
 
-Read [AGENTS.md](AGENTS.md), then run the workflow below. For installation outside the repository, see [the portable package](packages/agent-skill/).
+Read [AGENTS.md](AGENTS.md) for the repository workflow and
+[docs/STAGES.md](docs/STAGES.md) for the stage model and the
+two record tiers. The method runs as one short skill per stage in
+`packages/agent-skill/skills/`: `aporia-research`, `aporia-plan`,
+`aporia-implement`, `aporia-review` and `aporia-learn`. Load the
+skill for the current stage only; each skill names the long
+references its stage loads.
 
-1. Name the audience and foremost task. Select Editorial, Interface or modes by region.
-2. Read the applicable rule and choose a reference with the same task. In the source repository, follow the reference table in AGENTS.md.
-3. Arrange the content and interactions in reading or operating order. Keep evidence near its claim and controls near their object.
-4. Use semantic roles, the type ramp and the canonical font stacks. Keep Paper for print and translate the roles to actual host affordances.
-5. Verify focus, state labels, narrow layouts, readability and grayscale. Record any substitution and the evidence you used.
+Stage skills carry no identity values. Values come from the
+identity source named in the repository Tier 1 records.
 
-For the source project use https://github.com/curedbylethe/Aporia .
+For installation outside the repository, see
+[the portable package](packages/agent-skill/).
