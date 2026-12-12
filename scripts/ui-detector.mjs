@@ -186,16 +186,20 @@ export function markEntry(ledger, surface, mark, evidence) {
   // unless an evidence path is passed.
   if (mark !== 'captured' && mark !== 'reviewed') throw new Error(`unknown ledger mark: ${mark}`);
   const entries = Array.isArray(ledger?.entries) ? ledger.entries.filter(e => e && typeof e === 'object' && !Array.isArray(e)) : [];
-  const at = entries.findIndex(e => e.surface === surface);
-  const existing = at >= 0 ? entries[at] : null;
-  const entry = existing
-    ? { ...existing, evidence: evidence ?? (typeof existing.evidence === 'string' ? existing.evidence : surface) }
-    : { surface, captured: false, reviewed: false, evidence: evidence ?? surface };
-  entry.captured = mark === 'captured' ? true : (existing && typeof existing.captured === 'boolean' ? existing.captured : false);
-  entry.reviewed = mark === 'reviewed' ? true : (existing && typeof existing.reviewed === 'boolean' ? existing.reviewed : false);
-  if (at >= 0) entries[at] = entry;
-  else entries.push(entry);
-  return { entries };
+  const apply = (existing) => {
+    const entry = { ...existing, evidence: evidence ?? (typeof existing.evidence === 'string' ? existing.evidence : surface) };
+    entry.captured = mark === 'captured' ? true : (typeof existing.captured === 'boolean' ? existing.captured : false);
+    entry.reviewed = mark === 'reviewed' ? true : (typeof existing.reviewed === 'boolean' ? existing.reviewed : false);
+    return entry;
+  };
+  let found = false;
+  const marked = entries.map(e => {
+    if (e.surface !== surface) return e;
+    found = true;
+    return apply(e);
+  });
+  if (!found) marked.push(apply({ surface, captured: false, reviewed: false, evidence: evidence ?? surface }));
+  return { entries: marked };
 }
 
 function updateLedger(ledgerPath, scanned) {
@@ -283,12 +287,14 @@ function main(argv) {
   let findings;
   if (args.includes('--mark')) {
     const mark = flag('--mark');
-    const surface = flag('--surface');
-    if (!['captured', 'reviewed'].includes(mark) || !ledgerPath || !surface) {
+    const value = (name) => { const v = flag(name); return v && !v.startsWith('--') ? v : undefined; };
+    const markLedger = value('--ledger');
+    const surface = value('--surface');
+    if (!['captured', 'reviewed'].includes(mark) || !markLedger || !surface) {
       console.error('usage: ui-detector.mjs --mark captured|reviewed --ledger <path> --surface <path> [--evidence <path>]');
       return 2;
     }
-    return writeMarking(ledgerPath, surface, mark, flag('--evidence'));
+    return writeMarking(markLedger, surface, mark, value('--evidence'));
   } else if (args.includes('--hook')) {
     findings = scanPaths(hookPaths(readStdin(), flag('--hook')), ledgerPath);
   } else if (args.includes('--files')) {

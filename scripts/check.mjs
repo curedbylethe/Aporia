@@ -293,6 +293,8 @@ eq(detector.markEntry({ entries: [null] }, 'a.html', 'captured').entries.map(e =
 let markThrew = false;
 try { detector.markEntry({ entries: [] }, 'a.html', 'bogus'); } catch { markThrew = true; }
 ok(markThrew, 'markEntry throws on an unknown mark');
+const dupMarked = detector.markEntry({ entries: [{ surface: 'a.html', captured: false, reviewed: false, evidence: 'e1' }, { surface: 'a.html', captured: false, reviewed: false, evidence: 'e2' }] }, 'a.html', 'captured');
+eq(dupMarked.entries.map(e => e.captured), [true, true], 'markEntry marks every duplicate entry for the surface');
 const hookRun = spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--hook', 'claude-code'], { input: 'not json', encoding: 'utf8' });
 eq(hookRun.status, 0, 'UI detector hook exits 0 on malformed payload');
 const os = await import('node:os');
@@ -356,6 +358,18 @@ try {
   const corruptMarkRun = spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--mark', 'captured', '--ledger', corruptMarkPath, '--surface', badPath], { encoding: 'utf8' });
   eq(corruptMarkRun.status, 0, '--mark exits 0 on a corrupt ledger');
   eq(detector.validateLedger(JSON.parse(fs.readFileSync(corruptMarkPath, 'utf8'))), [], '--mark normalises a corrupt ledger');
+  const flagAsValueRun = spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--mark', 'captured', '--ledger', '--surface', badPath], { encoding: 'utf8', cwd: tmpDir });
+  ok(flagAsValueRun.status !== 0, '--mark rejects a flag consumed as the --ledger value');
+  ok(!fs.existsSync(path.join(tmpDir, '--surface')), '--mark with a flag as value writes no file');
+  const emptyEvidenceRun = spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--mark', 'captured', '--ledger', markLedgerPath, '--surface', badPath, '--evidence', ''], { encoding: 'utf8' });
+  eq(emptyEvidenceRun.status, 0, '--mark with empty --evidence exits 0');
+  eq(JSON.parse(fs.readFileSync(markLedgerPath, 'utf8')).entries[0].evidence, 'captures/panel-desktop.png', '--mark with empty --evidence preserves the recorded path');
+  const invalidLedgerPath = path.join(tmpDir, 'invalid-mark.json');
+  const invalidLedgerText = JSON.stringify({ entries: [{ surface: 'a.html', captured: false, reviewed: false, evidence: 'e.png', bogus: 1 }] });
+  fs.writeFileSync(invalidLedgerPath, invalidLedgerText);
+  const invalidMarkRun = spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--mark', 'captured', '--ledger', invalidLedgerPath, '--surface', 'a.html'], { encoding: 'utf8' });
+  ok(invalidMarkRun.status !== 0, '--mark refuses a ledger that fails validation');
+  eq(fs.readFileSync(invalidLedgerPath, 'utf8'), invalidLedgerText, '--mark validation failure leaves the ledger unchanged');
   const codexRun = spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--hook', 'codex'], { input: JSON.stringify({ tool_name: 'apply_patch', tool_input: { command: `*** Begin Patch\n*** Update File: ${badPath}\n*** End Patch` } }), encoding: 'utf8' });
   eq(codexRun.status, 2, 'UI detector Codex hook exits 2 on patch findings');
   ok(codexRun.stderr.includes('zoom-disabled'), 'Codex hook scans the patched file on disk');
@@ -378,6 +392,8 @@ ok(read('docs/decisions/016.md').includes('Resolution (2026-12-13): marking land
 ok(!stagesDoc.includes("stays the review gate's"), 'stages doc marking follow-up resolved');
 ok(read('packages/agent-skill/skills/aporia-implement/SKILL.md').includes('--mark captured'), 'implement skill marks captured');
 ok(read('packages/agent-skill/skills/aporia-review/SKILL.md').includes('--mark reviewed'), 'review skill marks reviewed');
+ok(read('packages/agent-skill/skills/aporia-implement/SKILL.md').includes('--evidence <path>'), 'implement skill passes the evidence path to --mark');
+ok(read('packages/agent-skill/skills/aporia-review/SKILL.md').includes('--evidence <path>'), 'review skill passes the evidence path to --mark');
 ok(read('scripts/package-skill.mjs').includes("cpSync('adapters'"), 'package-skill ships adapters');
 ok(read('scripts/package-skill.mjs').includes("cpSync('scripts/ui-detector.mjs'"), 'package-skill ships the detector');
 ok(read('scripts/package-skill.mjs').includes("cpSync('scripts/surface-ledger.schema.json'"), 'package-skill ships the ledger schema');
