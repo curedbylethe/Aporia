@@ -180,6 +180,24 @@ export function upsertEntry(ledger, entry) {
   return { entries };
 }
 
+export function markEntry(ledger, surface, mark, evidence) {
+  // Review-gate marking: created entries start unmarked except the named
+  // flag; existing entries keep the other flag, findings, and evidence
+  // unless an evidence path is passed.
+  if (mark !== 'captured' && mark !== 'reviewed') throw new Error(`unknown ledger mark: ${mark}`);
+  const entries = Array.isArray(ledger?.entries) ? ledger.entries.filter(e => e && typeof e === 'object' && !Array.isArray(e)) : [];
+  const at = entries.findIndex(e => e.surface === surface);
+  const existing = at >= 0 ? entries[at] : null;
+  const entry = existing
+    ? { ...existing, evidence: evidence ?? (typeof existing.evidence === 'string' ? existing.evidence : surface) }
+    : { surface, captured: false, reviewed: false, evidence: evidence ?? surface };
+  entry.captured = mark === 'captured' ? true : (existing && typeof existing.captured === 'boolean' ? existing.captured : false);
+  entry.reviewed = mark === 'reviewed' ? true : (existing && typeof existing.reviewed === 'boolean' ? existing.reviewed : false);
+  if (at >= 0) entries[at] = entry;
+  else entries.push(entry);
+  return { entries };
+}
+
 function updateLedger(ledgerPath, scanned) {
   // scanned: [{surface, findings}] — hook consumption of the ledger.
   // Best-effort: a ledger write error never changes the hook exit code.
@@ -235,12 +253,43 @@ function hookPaths(payload, host) {
   return typeof file === 'string' ? [file] : [];
 }
 
+function writeMarking(ledgerPath, surface, mark, evidence) {
+  // Explicit marking unlike the fail-safe hook path: a ledger that does
+  // not validate after marking is a real error and nothing is written.
+  let ledger = { entries: [] };
+  if (fs.existsSync(ledgerPath)) {
+    try { ledger = JSON.parse(fs.readFileSync(ledgerPath, 'utf8')); } catch { ledger = { entries: [] }; }
+  }
+  const marked = markEntry(ledger, surface, mark, evidence);
+  const errors = validateLedger(marked);
+  if (errors.length) {
+    for (const error of errors) console.error(error);
+    return 2;
+  }
+  try {
+    fs.mkdirSync(path.dirname(path.resolve(ledgerPath)), { recursive: true });
+    fs.writeFileSync(ledgerPath, `${JSON.stringify(marked, null, 2)}\n`);
+  } catch (error) {
+    console.error(`cannot write ledger ${ledgerPath}: ${error.message}`);
+    return 2;
+  }
+  return 0;
+}
+
 function main(argv) {
   const args = argv.slice(2);
   const flag = (name) => { const at = args.indexOf(name); return at >= 0 ? args[at + 1] : undefined; };
   const ledgerPath = flag('--ledger');
   let findings;
-  if (args.includes('--hook')) {
+  if (args.includes('--mark')) {
+    const mark = flag('--mark');
+    const surface = flag('--surface');
+    if (!['captured', 'reviewed'].includes(mark) || !ledgerPath || !surface) {
+      console.error('usage: ui-detector.mjs --mark captured|reviewed --ledger <path> --surface <path> [--evidence <path>]');
+      return 2;
+    }
+    return writeMarking(ledgerPath, surface, mark, flag('--evidence'));
+  } else if (args.includes('--hook')) {
     findings = scanPaths(hookPaths(readStdin(), flag('--hook')), ledgerPath);
   } else if (args.includes('--files')) {
     findings = scanPaths(args.slice(args.indexOf('--files') + 1).filter(a => !a.startsWith('--')), ledgerPath);
@@ -248,7 +297,7 @@ function main(argv) {
     for (const r of RULES) console.log(`${r.id} — ${r.source} — fix: ${r.fix}`);
     return 0;
   } else {
-    console.error('usage: ui-detector.mjs --files <paths...> | --hook <claude-code|codex> [--ledger <path>]');
+    console.error('usage: ui-detector.mjs --files <paths...> | --hook <claude-code|codex> [--ledger <path>] | --mark captured|reviewed --ledger <path> --surface <path> [--evidence <path>]');
     return 0;
   }
   for (const f of findings) console.error(formatFinding(f));
