@@ -10,3 +10,4 @@
 - [DDR-008 · Digital reading modes](008.md)
 - [DDR-009 · Aporia method, Lacuna identity](009.md)
 - [DDR-010 · Lacuna lineage](010.md)
+- [DDR-011 · Four-layer mode model](011.md)
