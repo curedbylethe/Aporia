@@ -15,7 +15,7 @@ on that state. For an agent, the locus of attention is the observation or tool
 result the agent receives at each step. A mode that is not in that observation
 is invisible to the agent.
 
-Presentation choices such as Paper and Ink, light and dark, print or reduced
+Presentation choices such as the Paper and Ink editions, light and dark, print or reduced
 motion change the look, not the meaning of input or the order of work. They
 are not modes in this chapter. They belong to the identity and the host. The
 existing checks still apply: structure and state must survive them, including

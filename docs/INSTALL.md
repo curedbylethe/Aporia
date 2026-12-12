@@ -73,7 +73,7 @@ Add this to your `~/.config/kitty/kitty.conf`:
 include themes/lacuna-ink.conf
 ```
 
-To switch modes, change the `include` to `themes/lacuna-paper.conf` and reload Kitty's configuration.
+To switch editions, change the `include` to `themes/lacuna-paper.conf` and reload Kitty's configuration.
 
 ## Ghostty
 
@@ -104,7 +104,7 @@ Add the import to the Alacritty TOML config (top-level `[general]` in current ve
 import = ["~/.config/alacritty/themes/lacuna-ink.toml"]
 ```
 
-Change `ink` to `paper` for light mode. If you already have `[general]`, add `import` to that existing section rather than making a duplicate table.
+Change `ink` to `paper` for the light edition. If you already have `[general]`, add `import` to that existing section rather than making a duplicate table.
 
 ## WezTerm
 
@@ -136,7 +136,7 @@ Replace `ink` with `paper` for the light theme.
 
 ## Web applications
 
-Include `dist/web/aporia.css` and choose the Paper or Ink mode:
+Include `dist/web/aporia.css` and choose the Paper or Ink edition:
 
 ```html
 <link rel="stylesheet" href="/styles/aporia.css">

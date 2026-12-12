@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Renamed Paper and Ink modes to editions (Lacuna presentation): prose, decision records, build identifiers and the resolved contrast and exemption keys now say edition, with values unchanged. `data-theme` stays a presentation selector, not a mode declaration. Recorded DDR-013 and updated DDR-008.
+
 - Defined posture as a value-free Interface attribute (`docs/INTERFACE.md`): sovereign, transient, auxiliary and daemonic (background), with daemonic rules for background runs (transient interruptions only, gate contents on approval, visible status, summary with evidence) and a surface-brief posture field required for a whole Interface surface and optional per region.
 
 - Recorded DDR-012: posture values extend DDR-011; Editorial gains no posture and stays unsplit until eval data decides otherwise.
