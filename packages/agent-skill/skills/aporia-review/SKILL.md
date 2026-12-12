@@ -21,7 +21,9 @@ Do:
 3. Apply the rubric: focus visible, state named in text not colour
    alone, narrow layout, long labels, reduced motion where the
    host supports it.
-4. Mark each surface in the state list: reviewed, with the
+4. Mark each surface reviewed in the ledger:
+   `node scripts/ui-detector.mjs --mark reviewed --surface <state>
+   --evidence <path> --ledger surface-ledger.json`, with the
    evidence path a finding refers to.
 
 Write: review findings in the plan. One finding per line: rubric

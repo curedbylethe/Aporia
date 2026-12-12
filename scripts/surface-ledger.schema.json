@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "aporia-surface-ledger",
   "title": "Aporia surface ledger",
-  "description": "One entry per surface. The PostToolUse hook upserts entries in --ledger mode (captured/reviewed start false); the review gate reads and marks them. See docs/STAGES.md.",
+  "description": "One entry per surface. The PostToolUse hook upserts entries in --ledger mode (captured/reviewed start false); the implement and review stages mark them through the detector's --mark mode (captured at evidence capture, reviewed at review). See docs/STAGES.md.",
   "type": "object",
   "required": ["entries"],
   "properties": {

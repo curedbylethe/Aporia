@@ -24,7 +24,10 @@ Do:
 4. Record any host substitution the build forced, with its reason.
 
 Write: rendered evidence per state in the plan, with path and how
-each capture was made. Update the brief state list: captured.
+each capture was made. Mark each captured surface in the ledger:
+`node scripts/ui-detector.mjs --mark captured --surface <state>
+--evidence <path> --ledger surface-ledger.json`. Update the brief
+state list to match.
 
 Load only when needed: the guide for the artifact mode in the
 brief, and one reference with the same task. Load the identity
