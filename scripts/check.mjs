@@ -234,5 +234,45 @@ for(const [name,role] of Object.entries(resolved.typography)){
 const designHeads=['## Overview','## Colors','## Typography','## Layout','## Shapes','## Motion & Micro-interaction','## Voice & Content Strategy','## Components',"## Do's and Don'ts"];
 const designPos=designHeads.map(h=>designMd.indexOf(`\n${h}\n`));
 ok(designPos.every((pos,i)=>pos>0&&(i===0||pos>designPos[i-1])),'DESIGN.md sections missing or out of order');
+const detector = await import('./ui-detector.mjs');
+eq(detector.RULES.map(r => r.id), ['raw-value', 'icon-button-name', 'zoom-disabled', 'reduced-motion'], 'UI detector seed rules are the minimum generic set');
+for (const rule of detector.RULES) ok(rule.source && rule.fix, `UI detector rule ${rule.id} lacks attribution or fix`);
+const badUi = [
+  '<meta name="viewport" content="width=device-width, user-scalable=no">',
+  '<button><svg></svg></button><div style="color:#fff; margin:12px; background:rgb(1,2,3)"></div>',
+  '<style>.x{transition:all 1s}</style>',
+].join('\n');
+const goodUi = [
+  '<meta name="viewport" content="width=device-width">',
+  '<button aria-label="Close"><svg></svg></button><div style="color:var(--fg); margin:var(--space)"></div>',
+  '<style>.x{transition:all 1s} @media (prefers-reduced-motion: reduce){.x{transition:none}}</style>',
+].join('\n');
+const badFindings = detector.detect(badUi, 'bad.html');
+eq([...new Set(badFindings.map(f => f.rule))].sort(), ['icon-button-name', 'raw-value', 'reduced-motion', 'zoom-disabled'], 'UI detector flags all four rules');
+eq(detector.detect(goodUi, 'good.html'), [], 'UI detector passes tokenised accessible UI');
+ok(badFindings.every(f => f.file === 'bad.html' && f.line >= 1 && f.fix), 'UI detector findings carry file, line, fix');
+ok(/^bad\.html:\d+ raw-value: /.test(detector.formatFinding(badFindings.find(f => f.rule === 'raw-value'))), 'UI detector finding format is file:line rule: fix');
+const goodLedger = { entries: [{ surface: 'a.html', captured: true, reviewed: false, evidence: 'a.html' }] };
+eq(detector.validateLedger(goodLedger), [], 'surface ledger accepts a valid entry');
+ok(detector.validateLedger({}).length > 0, 'surface ledger rejects missing entries');
+ok(detector.validateLedger({ entries: [{ surface: 'a.html', captured: true, reviewed: false }] }).length > 0, 'surface ledger requires evidence path');
+ok(detector.validateLedger({ entries: [{ ...goodLedger.entries[0], surprise: true }] }).length > 0, 'surface ledger rejects unknown fields');
+ok(detector.validateLedger({ entries: [{ ...goodLedger.entries[0], captured: 'yes' }] }).length > 0, 'surface ledger rejects wrong field types');
+let ledger = { entries: [] };
+ledger = detector.upsertEntry(ledger, { surface: 'a.html', captured: false, reviewed: false, evidence: 'a.html', findings: [] });
+ledger = detector.upsertEntry(ledger, { surface: 'a.html', captured: true, reviewed: false, evidence: 'a.html', findings: [] });
+eq(ledger.entries.length, 1, 'surface ledger upsert dedupes by surface');
+eq(ledger.entries[0].captured, true, 'surface ledger upsert updates fields');
+const hookRun = spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--hook', 'claude-code'], { input: 'not json', encoding: 'utf8' });
+eq(hookRun.status, 0, 'UI detector hook exits 0 on malformed payload');
+const os = await import('node:os');
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aporia-detector-'));
+try {
+  const badPath = path.join(tmpDir, 'bad.html');
+  fs.writeFileSync(badPath, badUi);
+  const fileRun = spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--files', badPath], { encoding: 'utf8' });
+  eq(fileRun.status, 2, 'UI detector CLI exits 2 on findings');
+  ok(fileRun.stderr.includes('zoom-disabled'), 'UI detector CLI prints findings to stderr');
+} finally { fs.rmSync(tmpDir, { recursive: true, force: true }); }
 console.log(`aporia: ${checks} structural assertions passed; ${htmlCount} standalone HTML pages verified`);
 console.log(`aporia: ${contrast.size} WCAG pairs passed`);
