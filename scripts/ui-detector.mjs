@@ -186,7 +186,8 @@ function updateLedger(ledgerPath, scanned) {
         findings: findings.map(({ file, line, rule, fix }) => ({ file, line, rule, fix })),
       };
       // New entries start captured/reviewed false; existing marks are preserved.
-      if (!ledger.entries.some(e => e.surface === surface)) Object.assign(entry, { captured: false, reviewed: false });
+      const existing = (Array.isArray(ledger.entries) ? ledger.entries : []).find(e => e.surface === surface);
+      Object.assign(entry, { captured: existing?.captured ?? false, reviewed: existing?.reviewed ?? false });
       ledger = upsertEntry(ledger, entry);
     }
     fs.mkdirSync(path.dirname(path.resolve(ledgerPath)), { recursive: true });
