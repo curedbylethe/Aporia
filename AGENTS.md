@@ -49,6 +49,7 @@ first identity package's editor and terminal themes.
 | Oversee an agent run, gate or report | [Agent standards](docs/AGENT-STANDARDS.md), [Interface](docs/INTERFACE.md) | [Instrument](references/interface/instrument/) |
 | Design a dense application | [Interface](docs/INTERFACE.md), [Visualizing data](docs/DATA-VISUALIZATION.md) | [Dashboard](references/interface/dense-dashboard/) |
 | Design a terminal workflow | [Terminal](docs/TERMINAL.md) | [Process review](references/terminal/process-review/) |
+| Run a stage or set up design records | [Stages](docs/STAGES.md) | [Stage skills](packages/agent-skill/skills/) |
 | Declare or change a mode, or design a dialog or blocking state | [Modes](docs/MODES.md), [Interface](docs/INTERFACE.md) | [Instrument](references/interface/instrument/) |
 | Frame a product or architecture decision | [Editorial](docs/EDITORIAL.md), [Visualizing data](docs/DATA-VISUALIZATION.md) | [Architecture proposal](references/editorial/proposal/) |
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Defined the five-stage model and two-tier design records (`docs/STAGES.md`, DDR-014): research reuse scan, plan surface brief, implement reuse-first with render-and-look, review rubric with deterministic checks and screenshots, learn corrections-become-rules. Tier 1 is `PRODUCT.md`, one identity source pointer (`DESIGN-TBD` when none), and one design-decision record per decision in `docs/design-decisions/`; Tier 2 is the surface brief, rendered evidence, review findings and marked task decisions in the plan. The JSON surface ledger is specified only, built when a hook or review gate consumes it. Replaced the single portable skill with five stage-scoped, value-free skills under `packages/agent-skill/skills/`.
+
 - Renamed Paper and Ink modes to editions (Lacuna presentation): prose, decision records, build identifiers and the resolved contrast and exemption keys now say edition, with values unchanged. `data-theme` stays a presentation selector, not a mode declaration. Recorded DDR-013 and updated DDR-008.
 
 - Defined posture as a value-free Interface attribute (`docs/INTERFACE.md`): sovereign, transient, auxiliary and daemonic (background), with daemonic rules for background runs (transient interruptions only, gate contents on approval, visible status, summary with evidence) and a surface-brief posture field required for a whole Interface surface and optional per region.

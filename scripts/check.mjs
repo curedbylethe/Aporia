@@ -179,6 +179,20 @@ ok(resolved.contrast.every(pair=>['paper','ink'].includes(pair.edition)&&!('mode
 ok(read('AGENTS.md').includes('Ink edition')&&!read('AGENTS.md').includes('reading mode'),'presentation choice named edition in AGENTS.md');
 ok(read('docs/decisions/008.md').startsWith('# DDR-008 · Digital reading editions'),'DDR-008 title names editions');
 ok(read('docs/decisions/013.md').includes('Paper and Ink are editions, not modes'),'DDR-013 records editions, not modes');
+const stagesDoc=read('docs/STAGES.md');
+for(const stage of ['Research','Plan','Implement','Review','Learn']) ok(stagesDoc.includes(`| ${stage} |`),`stage ${stage} missing`);
+const productDoc=read('PRODUCT.md');
+for(const field of ['## Users','## Purpose','## Positioning','## Operating context','## Constraints','## Brand commitments','## Principles','## Accessibility']) ok(stagesDoc.includes(field.slice(3))&&productDoc.includes(field),`PRODUCT field missing: ${field}`);
+for(const phrase of ['docs/design-decisions/','DESIGN-TBD','specified only','Build it only once a hook or review','Markdown state list','rendered evidence','Review findings','evidence path','`design` marker']) ok(stagesDoc.includes(phrase),`stages doc missing phrase: ${phrase}`);
+ok(!/#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})\b|rgb\(|var\(--/.test(stagesDoc),'stages doc stays value-free: no hex, rgb, or token values');
+for(const stage of ['aporia-research','aporia-plan','aporia-implement','aporia-review','aporia-learn']){
+  const skill=read(`packages/agent-skill/skills/${stage}/SKILL.md`);
+  ok(skill.startsWith(`---\nname: ${stage}\n`),`stage skill frontmatter: ${stage}`);
+  ok(!/Paper|Lacuna|\bfont\b|semantic role|type ramp|TOKENS/.test(skill),`stage skill stays value-free: ${stage}`);
+}
+ok(!fs.existsSync(path.join(root,'packages/agent-skill/SKILL.md')),'single agent skill replaced by stage skills');
+ok(read('docs/decisions/014.md').startsWith('# DDR-014 · Stage model and two-tier design records'),'DDR-014 title');
+ok(read('docs/design-decisions/README.md').includes('one record'),'design-decisions record layout missing');
 ok(resolved.exemptions.every(entry=>['ink','both'].includes(entry.edition)&&!('mode' in entry)),'resolved exemption entries use edition key');
 const rulesDoc=read('aporia/RULES.md');
 ok(rulesDoc.includes('either edition')&&rulesDoc.includes('per edition')&&rulesDoc.includes('core editions')&&!rulesDoc.includes('core modes'),'RULES names Paper and Ink editions');
