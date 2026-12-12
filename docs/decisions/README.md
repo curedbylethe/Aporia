@@ -9,3 +9,4 @@
 - [DDR-007 · Evidence-first storytelling](007.md)
 - [DDR-008 · Digital reading modes](008.md)
 - [DDR-009 · Aporia method, Lacuna identity](009.md)
+- [DDR-010 · Lacuna lineage](010.md)
