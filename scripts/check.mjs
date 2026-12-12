@@ -407,6 +407,46 @@ try {
   eq(staleRun.status, 0, '--mark reclaims a stale ledger lock');
   eq(JSON.parse(fs.readFileSync(staleLedgerPath, 'utf8')).entries.map(e => e.surface), [badPath], '--mark on a stale lock records the entry');
   ok(!fs.existsSync(staleLockPath), '--mark on a stale lock leaves no lock file');
+  const deadPid = spawnSync(process.execPath, ['-e', '']).pid;
+  const deadLedgerPath = path.join(tmpDir, 'dead-pid-ledger.json');
+  const deadLockPath = deadLedgerPath + '.lock';
+  fs.writeFileSync(deadLockPath, `${deadPid}\n`);
+  fs.utimesSync(deadLockPath, staleTime, staleTime);
+  const deadRun = spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--mark', 'captured', '--ledger', deadLedgerPath, '--surface', badPath], { encoding: 'utf8' });
+  eq(deadRun.status, 0, '--mark reclaims a dead pid lock');
+  eq(JSON.parse(fs.readFileSync(deadLedgerPath, 'utf8')).entries.map(e => e.surface), [badPath], '--mark on a dead pid lock records the entry');
+  ok(!fs.existsSync(deadLockPath), '--mark on a dead pid lock leaves no lock file');
+  const sleeper = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 60000)']);
+  try {
+    const liveLedgerPath = path.join(tmpDir, 'live-holder-ledger.json');
+    const liveLockPath = liveLedgerPath + '.lock';
+    fs.writeFileSync(liveLockPath, `${sleeper.pid}\n`);
+    fs.utimesSync(liveLockPath, staleTime, staleTime);
+    const liveRun = spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--mark', 'captured', '--ledger', liveLedgerPath, '--surface', badPath], { encoding: 'utf8' });
+    eq(liveRun.status, 2, '--mark does not steal a live holder lock');
+    ok(liveRun.stderr.includes('cannot lock'), '--mark on a live holder lock reports cannot lock');
+    eq(fs.existsSync(liveLedgerPath), false, '--mark on a live holder lock writes no ledger');
+    ok(fs.existsSync(liveLockPath), '--mark on a live holder lock leaves the lock in place');
+  } finally { sleeper.kill(); }
+  const danglingLedgerPath = path.join(tmpDir, 'dangling-ledger.json');
+  fs.symlinkSync(path.join(tmpDir, 'missing-target'), danglingLedgerPath + '.lock');
+  const danglingRun = spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--mark', 'captured', '--ledger', danglingLedgerPath, '--surface', badPath], { encoding: 'utf8', timeout: 20000 });
+  eq(danglingRun.status, 2, '--mark on a dangling symlink lock exits 2');
+  ok(danglingRun.stderr.includes('cannot lock'), '--mark on a dangling symlink lock reports cannot lock');
+  const mixedLedgerPath = path.join(tmpDir, 'mixed-ledger.json');
+  const mixedMarkSurfaces = Array.from({ length: 6 }, (_, i) => `mixed-mark-${i}.html`);
+  const mixedHookFiles = Array.from({ length: 6 }, (_, i) => path.join(tmpDir, `mixed-bad-${i}.html`));
+  for (const file of mixedHookFiles) fs.writeFileSync(file, badUi);
+  const mixedRuns = await Promise.all([
+    ...mixedMarkSurfaces.map(surface => runAsync(['--mark', 'captured', '--ledger', mixedLedgerPath, '--surface', surface])),
+    ...mixedHookFiles.map(file => runAsync(['--files', file, '--ledger', mixedLedgerPath])),
+  ]);
+  eq(mixedRuns.slice(0, 6), Array(6).fill(0), 'mixed parallel --mark processes all exit 0');
+  eq(mixedRuns.slice(6), Array(6).fill(2), 'mixed parallel hook processes all exit 2 on findings');
+  const mixedLedger = JSON.parse(fs.readFileSync(mixedLedgerPath, 'utf8'));
+  eq(detector.validateLedger(mixedLedger), [], 'mixed parallel ledger validates');
+  eq(mixedLedger.entries.map(e => e.surface).sort(), [...mixedMarkSurfaces, ...mixedHookFiles].sort(), 'mixed parallel records mark and hook surfaces');
+  ok(!fs.existsSync(mixedLedgerPath + '.lock'), 'mixed parallel leaves no ledger lock');
   const codexRun = spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--hook', 'codex'], { input: JSON.stringify({ tool_name: 'apply_patch', tool_input: { command: `*** Begin Patch\n*** Update File: ${badPath}\n*** End Patch` } }), encoding: 'utf8' });
   eq(codexRun.status, 2, 'UI detector Codex hook exits 2 on patch findings');
   ok(codexRun.stderr.includes('zoom-disabled'), 'Codex hook scans the patched file on disk');

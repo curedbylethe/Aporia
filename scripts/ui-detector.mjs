@@ -216,6 +216,15 @@ const LOCK_WAIT_MS = 5000;
 const LOCK_POLL_MS = 10;
 const LOCK_STALE_MS = 5000;
 
+function lockIsStale(lockPath, stat) {
+  if (Date.now() - stat.mtimeMs <= LOCK_STALE_MS) return false;
+  const pid = Number(fs.readFileSync(lockPath, 'utf8').trim());
+  if (!Number.isInteger(pid) || pid <= 0) return true;
+  try { process.kill(pid, 0); return false; } catch (error) {
+    return error.code === 'ESRCH' || error.code === 'EINVAL';
+  }
+}
+
 function acquireLedgerLock(ledgerPath) {
   const lockPath = `${ledgerPath}.lock`;
   fs.mkdirSync(path.dirname(path.resolve(ledgerPath)), { recursive: true });
@@ -223,20 +232,22 @@ function acquireLedgerLock(ledgerPath) {
   for (;;) {
     try {
       const fd = fs.openSync(lockPath, 'wx');
-      fs.writeSync(fd, `${process.pid}\n`);
+      try { fs.writeSync(fd, `${process.pid}\n`); } catch (error) {
+        try { fs.closeSync(fd); } catch { /* ignore */ }
+        try { fs.unlinkSync(lockPath); } catch { /* ignore */ }
+        throw error;
+      }
       return { fd, lockPath };
     } catch (error) {
       if (error.code !== 'EEXIST') throw error;
     }
-    let stat;
-    try { stat = fs.statSync(lockPath); } catch { continue; }
-    if (Date.now() - stat.mtimeMs > LOCK_STALE_MS) {
-      try {
+    try {
+      const stat = fs.statSync(lockPath);
+      if (lockIsStale(lockPath, stat)) {
         const again = fs.statSync(lockPath);
         if (again.ino === stat.ino && again.mtimeMs === stat.mtimeMs) fs.unlinkSync(lockPath);
-      } catch { /* lock vanished; retry */ }
-      continue;
-    }
+      }
+    } catch { /* fall through to deadline and poll */ }
     if (Date.now() > deadline) {
       const error = new Error(`timed out waiting for ledger lock ${lockPath}`);
       error.code = 'LEDGER_LOCK_TIMEOUT';
@@ -249,8 +260,10 @@ function acquireLedgerLock(ledgerPath) {
 function withLedgerLock(ledgerPath, write) {
   const { fd, lockPath } = acquireLedgerLock(ledgerPath);
   try { return write(); } finally {
+    try {
+      if (fs.statSync(lockPath).ino === fs.fstatSync(fd).ino) fs.unlinkSync(lockPath);
+    } catch { /* ignore */ }
     try { fs.closeSync(fd); } catch { /* ignore */ }
-    try { fs.unlinkSync(lockPath); } catch { /* ignore */ }
   }
 }
 
