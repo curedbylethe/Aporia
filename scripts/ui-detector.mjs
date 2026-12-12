@@ -212,27 +212,77 @@ export function markEntry(ledger, surface, mark, evidence) {
   return { entries: marked };
 }
 
+const LOCK_WAIT_MS = 5000;
+const LOCK_POLL_MS = 10;
+const LOCK_STALE_MS = 5000;
+
+function acquireLedgerLock(ledgerPath) {
+  const lockPath = `${ledgerPath}.lock`;
+  fs.mkdirSync(path.dirname(path.resolve(ledgerPath)), { recursive: true });
+  const deadline = Date.now() + LOCK_WAIT_MS;
+  for (;;) {
+    try {
+      const fd = fs.openSync(lockPath, 'wx');
+      fs.writeSync(fd, `${process.pid}\n`);
+      return { fd, lockPath };
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+    }
+    let stat;
+    try { stat = fs.statSync(lockPath); } catch { continue; }
+    if (Date.now() - stat.mtimeMs > LOCK_STALE_MS) {
+      try {
+        const again = fs.statSync(lockPath);
+        if (again.ino === stat.ino && again.mtimeMs === stat.mtimeMs) fs.unlinkSync(lockPath);
+      } catch { /* lock vanished; retry */ }
+      continue;
+    }
+    if (Date.now() > deadline) {
+      const error = new Error(`timed out waiting for ledger lock ${lockPath}`);
+      error.code = 'LEDGER_LOCK_TIMEOUT';
+      throw error;
+    }
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, LOCK_POLL_MS);
+  }
+}
+
+function withLedgerLock(ledgerPath, write) {
+  const { fd, lockPath } = acquireLedgerLock(ledgerPath);
+  try { return write(); } finally {
+    try { fs.closeSync(fd); } catch { /* ignore */ }
+    try { fs.unlinkSync(lockPath); } catch { /* ignore */ }
+  }
+}
+
+function readLedger(ledgerPath) {
+  let ledger;
+  try { ledger = JSON.parse(fs.readFileSync(ledgerPath, 'utf8')); } catch { return { entries: [] }; }
+  return { entries: Array.isArray(ledger?.entries) ? ledger.entries.filter(e => e && typeof e === 'object' && !Array.isArray(e)) : [] };
+}
+
+function writeLedger(ledgerPath, ledger) {
+  fs.mkdirSync(path.dirname(path.resolve(ledgerPath)), { recursive: true });
+  fs.writeFileSync(ledgerPath, `${JSON.stringify(ledger, null, 2)}\n`);
+}
+
 function updateLedger(ledgerPath, scanned) {
   // scanned: [{surface, findings}] — hook consumption of the ledger.
   // Best-effort: a ledger write error never changes the hook exit code.
   try {
-    let ledger = { entries: [] };
-    if (fs.existsSync(ledgerPath)) {
-      try { ledger = JSON.parse(fs.readFileSync(ledgerPath, 'utf8')); } catch { ledger = { entries: [] }; }
-    }
-    ledger = { entries: Array.isArray(ledger?.entries) ? ledger.entries.filter(e => e && typeof e === 'object' && !Array.isArray(e)) : [] };
-    for (const { surface, findings } of scanned) {
-      const entry = {
-        surface, evidence: surface,
-        findings: findings.map(({ file, line, rule, fix }) => ({ file, line, rule, fix })),
-      };
-      // New entries start captured/reviewed false; existing marks are preserved.
-      const existing = (Array.isArray(ledger.entries) ? ledger.entries : []).find(e => e.surface === surface);
-      Object.assign(entry, { captured: existing?.captured ?? false, reviewed: existing?.reviewed ?? false, evidence: existing?.evidence ?? surface });
-      ledger = upsertEntry(ledger, entry);
-    }
-    fs.mkdirSync(path.dirname(path.resolve(ledgerPath)), { recursive: true });
-    fs.writeFileSync(ledgerPath, `${JSON.stringify(ledger, null, 2)}\n`);
+    withLedgerLock(ledgerPath, () => {
+      let ledger = readLedger(ledgerPath);
+      for (const { surface, findings } of scanned) {
+        const entry = {
+          surface, evidence: surface,
+          findings: findings.map(({ file, line, rule, fix }) => ({ file, line, rule, fix })),
+        };
+        // New entries start captured/reviewed false; existing marks are preserved.
+        const existing = (Array.isArray(ledger.entries) ? ledger.entries : []).find(e => e.surface === surface);
+        Object.assign(entry, { captured: existing?.captured ?? false, reviewed: existing?.reviewed ?? false, evidence: existing?.evidence ?? surface });
+        ledger = upsertEntry(ledger, entry);
+      }
+      writeLedger(ledgerPath, ledger);
+    });
   } catch { /* fail-safe: findings are the contract, ledger is best-effort */ }
 }
 
@@ -270,24 +320,22 @@ function hookPaths(payload, host) {
 function writeMarking(ledgerPath, surface, mark, evidence) {
   // Explicit marking unlike the fail-safe hook path: a ledger that does
   // not validate after marking is a real error and nothing is written.
-  let ledger = { entries: [] };
-  if (fs.existsSync(ledgerPath)) {
-    try { ledger = JSON.parse(fs.readFileSync(ledgerPath, 'utf8')); } catch { ledger = { entries: [] }; }
-  }
-  const marked = markEntry(ledger, surface, mark, evidence);
-  const errors = validateLedger(marked);
-  if (errors.length) {
-    for (const error of errors) console.error(error);
-    return 2;
-  }
   try {
-    fs.mkdirSync(path.dirname(path.resolve(ledgerPath)), { recursive: true });
-    fs.writeFileSync(ledgerPath, `${JSON.stringify(marked, null, 2)}\n`);
+    return withLedgerLock(ledgerPath, () => {
+      const marked = markEntry(readLedger(ledgerPath), surface, mark, evidence);
+      const errors = validateLedger(marked);
+      if (errors.length) {
+        for (const error of errors) console.error(error);
+        return 2;
+      }
+      writeLedger(ledgerPath, marked);
+      return 0;
+    });
   } catch (error) {
-    console.error(`cannot write ledger ${ledgerPath}: ${error.message}`);
+    if (error.code === 'LEDGER_LOCK_TIMEOUT') console.error(`cannot lock ledger ${ledgerPath}: ${error.message}`);
+    else console.error(`cannot write ledger ${ledgerPath}: ${error.message}`);
     return 2;
   }
-  return 0;
 }
 
 function main(argv) {
