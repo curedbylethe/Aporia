@@ -1,0 +1,206 @@
+#!/usr/bin/env node
+/** Deterministic UI detector: four generic rules over UI source text.
+ * House style: plain Node >=20 ESM, regex scans, no dependencies.
+ * Rules cite their source; no external detector code is vendored.
+ * CLI contract: findings to stderr as `file:line rule-id: fix`, exit 2
+ * when findings exist, exit 0 otherwise. Hook modes never fail on a
+ * malformed payload (fail-safe: exit 0, silent).
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const RULES = [
+  {
+    id: 'raw-value',
+    source: 'Aporia RULES: aporia/tokens.json owns every colour and token value',
+    fix: 'use a token reference (var(--...)) instead of a raw value',
+  },
+  {
+    id: 'icon-button-name',
+    source: 'Vercel web-interface-guidelines (MIT), Accessibility MUST: icon-only buttons have descriptive aria-label; Aporia RULES icon and label rules',
+    fix: 'add aria-label to the icon-only button',
+  },
+  {
+    id: 'zoom-disabled',
+    source: 'Vercel web-interface-guidelines (MIT), Interaction NEVER: disable browser zoom (user-scalable=no, maximum-scale=1); Aporia COMPOSITION 200% zoom test',
+    fix: 'remove user-scalable=no / maximum-scale=1 so zoom stays enabled',
+  },
+  {
+    id: 'reduced-motion',
+    source: 'Vercel web-interface-guidelines (MIT), Animation MUST: honor prefers-reduced-motion; Aporia RULES reduced-motion core rule',
+    fix: 'add a prefers-reduced-motion variant or disable the animation',
+  },
+];
+const byId = Object.fromEntries(RULES.map(r => [r.id, r]));
+
+export const UI_EXTENSIONS = new Set(['.html', '.css', '.js', '.jsx', '.ts', '.tsx']);
+const IGNORED_SEGMENTS = ['node_modules', 'site-output', 'dist'];
+export const isUiFile = (p) => UI_EXTENSIONS.has(path.extname(p).toLowerCase());
+export const isIgnored = (p) => p.split(/[\\/]/).some(seg => IGNORED_SEGMENTS.includes(seg));
+
+const COLOR_PROPS = /^(?:color|background(?:-color)?|border(?:-(?:top|right|bottom|left))?(?:-color)?|outline(?:-color)?|fill|stroke|text-decoration-color|caret-color|column-rule(?:-color)?)$/;
+const camelColor = /^(?:backgroundColor|borderColor|color|fill|stroke|outlineColor)$/;
+const SPACING_PROPS = /^(?:margin(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?|padding(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?|gap|row-gap|column-gap|inset(?:-(?:block|inline)(?:-(?:start|end))?)?|top|right|bottom|left)$/;
+const camelSpacing = /^(?:margin(?:(?:Top|Right|Bottom|Left)|Block|Inline)?|padding(?:(?:Top|Right|Bottom|Left)|Block|Inline)?|gap|rowGap|columnGap|inset(?:Block|Inline)?|top|right|bottom|left)$/;
+const RAW_COLOR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\([^)]*\)/;
+const RAW_PX = /-?\d+(?:\.\d+)?px\b/;
+// property: value pairs, CSS (`gap: 12px;`, inline style) or JS style objects (`gap: '12px'`)
+const PAIR = /([a-zA-Z-]+)\s*:\s*(["']?)([^;,"'}]+)\2/g;
+
+function lineOf(text, index) {
+  return text.slice(0, index).split('\n').length;
+}
+
+export function detect(text, file) {
+  const findings = [];
+  const push = (index, rule) => findings.push({
+    file, line: lineOf(text, index), rule,
+    fix: byId[rule].fix, source: byId[rule].source,
+  });
+  for (const m of text.matchAll(PAIR)) {
+    const [, prop, , value] = m;
+    const v = value.trim();
+    if (v.startsWith('var(')) continue;
+    if (COLOR_PROPS.test(prop) || camelColor.test(prop)) {
+      if (RAW_COLOR.test(v)) push(m.index, 'raw-value');
+    } else if (SPACING_PROPS.test(prop) || camelSpacing.test(prop)) {
+      if (RAW_PX.test(v)) push(m.index, 'raw-value');
+    }
+  }
+  // PAIR stops values at commas, so colour functions (rgb(1,2,3)) need their own scan.
+  const COLOR_FN = /(?:^|[\s{;,(])([a-zA-Z-]+)\s*:\s*((?:rgba?|hsla?|oklch|oklab|lab|lch|color)\([^)]*\))/g;
+  for (const m of text.matchAll(COLOR_FN)) {
+    if (COLOR_PROPS.test(m[1]) || camelColor.test(m[1])) push(m.index, 'raw-value');
+  }
+  for (const m of text.matchAll(/<meta[^>]*name\s*=\s*["']viewport["'][^>]*>/gi)) {
+    if (/user-scalable\s*=\s*no|maximum-scale\s*=\s*1(?:\.0+)?(?![\d.])/i.test(m[0])) push(m.index, 'zoom-disabled');
+  }
+  for (const m of text.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/gi)) {
+    const [, attrs, inner] = m;
+    if (/aria-label|aria-labelledby|\btitle\s*=/i.test(attrs)) continue;
+    const textContent = inner.replace(/<[^>]*>/g, '').trim();
+    const iconOnly = !textContent && (/<svg|<img|<i[\s>]|\bicon\b/i.test(inner) || inner.trim() === '');
+    if (iconOnly) push(m.index, 'icon-button-name');
+  }
+  const motion = /\b(?:animation|transition)(?:-[\w-]+)?\s*:|@keyframes\b/.exec(text);
+  if (motion && !text.includes('prefers-reduced-motion')) push(motion.index, 'reduced-motion');
+  return findings.sort((a, b) => a.line - b.line || a.rule.localeCompare(b.rule));
+}
+
+export const formatFinding = (f) => `${f.file}:${f.line} ${f.rule}: ${f.fix}`;
+
+// --- surface ledger -------------------------------------------------------
+const SCHEMA_PATH = fileURLToPath(new URL('./surface-ledger.schema.json', import.meta.url));
+let cachedSchema;
+export function ledgerSchema() {
+  cachedSchema ??= JSON.parse(fs.readFileSync(SCHEMA_PATH, 'utf8'));
+  return cachedSchema;
+}
+
+export function validateLedger(ledger) {
+  const errors = [];
+  const schema = ledgerSchema();
+  if (typeof ledger !== 'object' || ledger === null || !Array.isArray(ledger.entries)) {
+    return ['ledger must be an object with an entries array'];
+  }
+  const fields = schema.$defs.entry.required;
+  const types = schema.$defs.entry.properties;
+  ledger.entries.forEach((entry, i) => {
+    for (const field of fields) {
+      if (!(field in entry)) { errors.push(`entries[${i}] missing ${field}`); continue; }
+      const value = entry[field];
+      if (field === 'findings') {
+        if (!Array.isArray(value)) errors.push(`entries[${i}].findings must be an array`);
+      } else if (types[field]?.type === 'boolean' && typeof value !== 'boolean') {
+        errors.push(`entries[${i}].${field} must be boolean`);
+      } else if (types[field]?.type === 'string' && typeof value !== 'string') {
+        errors.push(`entries[${i}].${field} must be string`);
+      }
+    }
+    for (const key of Object.keys(entry)) {
+      if (!(key in types)) errors.push(`entries[${i}] unknown field ${key}`);
+    }
+  });
+  return errors;
+}
+
+export function upsertEntry(ledger, entry) {
+  const entries = Array.isArray(ledger?.entries) ? ledger.entries : [];
+  const at = entries.findIndex(e => e.surface === entry.surface);
+  if (at >= 0) entries[at] = { ...entries[at], ...entry };
+  else entries.push(entry);
+  return { entries };
+}
+
+function updateLedger(ledgerPath, scanned) {
+  // scanned: [{surface, findings}] — hook consumption of the ledger.
+  // Best-effort: a ledger write error never changes the hook exit code.
+  try {
+    let ledger = { entries: [] };
+    if (fs.existsSync(ledgerPath)) ledger = JSON.parse(fs.readFileSync(ledgerPath, 'utf8'));
+    for (const { surface, findings } of scanned) {
+      ledger = upsertEntry(ledger, {
+        surface, captured: false, reviewed: false, evidence: surface,
+        findings: findings.map(({ file, line, rule, fix }) => ({ file, line, rule, fix })),
+      });
+    }
+    fs.mkdirSync(path.dirname(path.resolve(ledgerPath)), { recursive: true });
+    fs.writeFileSync(ledgerPath, `${JSON.stringify(ledger, null, 2)}\n`);
+  } catch { /* fail-safe: findings are the contract, ledger is best-effort */ }
+}
+
+// --- CLI ------------------------------------------------------------------
+function scanPaths(paths, ledgerPath) {
+  const all = [];
+  const scanned = [];
+  for (const file of paths) {
+    if (!isUiFile(file) || isIgnored(file) || !fs.existsSync(file)) continue;
+    const findings = detect(fs.readFileSync(file, 'utf8'), file);
+    all.push(...findings);
+    if (ledgerPath) scanned.push({ surface: file, findings });
+  }
+  if (ledgerPath) updateLedger(ledgerPath, scanned);
+  return all;
+}
+
+function readStdin() {
+  try { return JSON.parse(fs.readFileSync(0, 'utf8')); } catch { return null; }
+}
+
+function hookPaths(payload, host) {
+  if (!payload || typeof payload !== 'object') return [];
+  const input = payload.tool_input ?? {};
+  if (host === 'codex') {
+    const fromField = input.file_path ?? input.path ?? payload.tool_response?.filePath;
+    if (typeof fromField === 'string') return [fromField];
+    const patch = typeof input.command === 'string' ? input.command : '';
+    return [...patch.matchAll(/^\*\*\* (?:Add|Update) File:\s*(.+)$/gm)].map(m => m[1].trim());
+  }
+  const file = input.file_path ?? input.path ?? payload.tool_response?.filePath;
+  return typeof file === 'string' ? [file] : [];
+}
+
+function main(argv) {
+  const args = argv.slice(2);
+  const flag = (name) => { const at = args.indexOf(name); return at >= 0 ? args[at + 1] : undefined; };
+  const ledgerPath = flag('--ledger');
+  let findings;
+  if (args.includes('--hook')) {
+    findings = scanPaths(hookPaths(readStdin(), flag('--hook')), ledgerPath);
+  } else if (args.includes('--files')) {
+    findings = scanPaths(args.slice(args.indexOf('--files') + 1).filter(a => !a.startsWith('--')), ledgerPath);
+  } else if (args.includes('--list-rules')) {
+    for (const r of RULES) console.log(`${r.id} — ${r.source} — fix: ${r.fix}`);
+    return 0;
+  } else {
+    console.error('usage: ui-detector.mjs --files <paths...> | --hook <claude-code|codex> [--ledger <path>]');
+    return 0;
+  }
+  for (const f of findings) console.error(formatFinding(f));
+  return findings.length ? 2 : 0;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  process.exit(main(process.argv));
+}
