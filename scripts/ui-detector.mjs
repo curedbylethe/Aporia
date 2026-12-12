@@ -205,7 +205,7 @@ function scanPaths(paths, ledgerPath) {
     all.push(...findings);
     if (ledgerPath) scanned.push({ surface: file, findings });
   }
-  if (ledgerPath) updateLedger(ledgerPath, scanned);
+  if (ledgerPath && scanned.length) updateLedger(ledgerPath, scanned);
   return all;
 }
 
