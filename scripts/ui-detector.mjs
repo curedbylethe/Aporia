@@ -173,7 +173,7 @@ export function validateLedger(ledger) {
 }
 
 export function upsertEntry(ledger, entry) {
-  const entries = Array.isArray(ledger?.entries) ? [...ledger.entries] : [];
+  const entries = Array.isArray(ledger?.entries) ? ledger.entries.filter(e => e && typeof e === 'object' && !Array.isArray(e)) : [];
   const at = entries.findIndex(e => e.surface === entry.surface);
   if (at >= 0) entries[at] = { ...entries[at], ...entry };
   else entries.push(entry);
@@ -185,7 +185,10 @@ function updateLedger(ledgerPath, scanned) {
   // Best-effort: a ledger write error never changes the hook exit code.
   try {
     let ledger = { entries: [] };
-    if (fs.existsSync(ledgerPath)) ledger = JSON.parse(fs.readFileSync(ledgerPath, 'utf8'));
+    if (fs.existsSync(ledgerPath)) {
+      try { ledger = JSON.parse(fs.readFileSync(ledgerPath, 'utf8')); } catch { ledger = { entries: [] }; }
+    }
+    ledger = { entries: Array.isArray(ledger?.entries) ? ledger.entries.filter(e => e && typeof e === 'object' && !Array.isArray(e)) : [] };
     for (const { surface, findings } of scanned) {
       const entry = {
         surface, evidence: surface,
