@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Recorded DDR-010: Lacuna lineage includes Cold War era terminals and early Lenin era propaganda posters alongside the archival documentary sources, and its square geometry and palette styling are intentional. Aligned `docs/PHILOSOPHY.md` with the record.
+
 - Added a generated `DESIGN.md` export from `aporia/tokens.json`, covering the semantic Paper and Ink colors, typography, spacing, shape, and motion with prose rationale. The export is rebuilt on every build and checked for drift with `npm run check:drift`.
 
 - Added a value-free agent standards catalogue (first cut) and agent run state model: containment, risk-proportional gates, ask-versus-assume, interrupt and rollback, and evidence bundles, with content-only artifact contracts.
