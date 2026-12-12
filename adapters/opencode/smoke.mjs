@@ -3,8 +3,9 @@
  * execute.after handler with fake completed events (bad file, good file,
  * no file) against the real detector CLI. Run from the repo root:
  *   node adapters/opencode/smoke.mjs        (or: bun adapters/opencode/smoke.mjs)
- * This proves the handler logic only. Whether OpenCode surfaces a thrown
- * execute.after Error to the model is unverified (docs/decisions/016.md).
+ * This proves the handler logic only. Live surfacing of a thrown
+ * execute.after Error to the model was confirmed on OpenCode v2.5.1
+ * (2026-12-13, docs/decisions/016.md).
  */
 import fs from 'node:fs';
 import os from 'node:os';
