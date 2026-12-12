@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added a value-free four-layer mode chapter (`docs/MODES.md`, principles M1 to M11) covering input, blocking, control and artifact modes, with the terminal and dialog rules folded in, the declaration rule (surface brief in the plan, never product markup), and explicit prohibitions on silent transitions, overloaded inputs and instruction-only enforcement.
+
+- Recorded DDR-011: the four-layer mode model extends DDR-002. Mode is declared in the surface brief, region posture is optional, and vocabulary stays provisional until eval data decides otherwise.
+
 - Recorded DDR-010: Lacuna lineage includes Cold War era terminals and early Lenin era propaganda posters alongside the archival documentary sources, and its square geometry and palette styling are intentional. Aligned `docs/PHILOSOPHY.md` with the record.
 
 - Added a generated `DESIGN.md` export from `aporia/tokens.json`, covering the semantic Paper and Ink colors, typography, spacing, shape, and motion with prose rationale. The export is rebuilt on every build and checked for drift with `npm run check:drift`.

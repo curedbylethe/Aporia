@@ -149,6 +149,19 @@ for(const state of ['idle','briefing','planning','awaiting approval','running','
   ok(agentDoc.includes(`| ${state} |`),`run state ${state} missing`);
 ok(!/#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})\b|rgb\(|var\(--/.test(agentDoc),'agent standards stay value-free: no hex, rgb, or token values');
 ok(agentDoc.slice(agentDoc.indexOf('## Agent run state model'),agentDoc.indexOf('## Artifact contracts')).includes('colour alone'),'run states distinguishable without colour');
+const modesDoc=read('docs/MODES.md');
+const modeHeads=[...modesDoc.matchAll(/^### (M\d+)\..*$/gm)];
+eq(modeHeads.map(m=>m[1]).sort((a,b)=>+a.slice(1)-+b.slice(1)),Array.from({length:11},(_,i)=>`M${i+1}`),'mode chapter is M1 to M11');
+for(const [i,head] of modeHeads.entries()){
+  const seg=modesDoc.slice(head.index, modeHeads[i+1]?.index ?? modesDoc.indexOf('\n## ',head.index));
+  ok(/MUST|SHOULD|MAY/.test(head[0]),`${head[1]} missing normative level`);
+  for(const field of ['Statement:','Rationale:','Evidence:','Sources:','Verification:'])
+    ok(new RegExp(`${field} \\S`).test(seg),`${head[1]} missing ${field}`);
+  ok(/E[1-4]/.test(seg),`${head[1]} missing evidence grade`);
+}
+ok(!/#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})\b|rgb\(|var\(--/.test(modesDoc),'mode chapter stays value-free: no hex, rgb, or token values');
+for(const phrase of ['silent or indirect transitions','approve or destroy in another','instruction alone','in product markup'])
+  ok(modesDoc.toLowerCase().includes(phrase),`mode chapter missing prohibition or declaration phrase: ${phrase}`);
 const designMd=read('DESIGN.md');
 ok(designMd.startsWith('---\nversion: alpha\nname: Lacuna\n'),'DESIGN.md frontmatter missing');
 ok(designMd.includes('Generated from `aporia/tokens.json` by `npm run build`'),'DESIGN.md generated-source note missing');

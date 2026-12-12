@@ -29,6 +29,7 @@ Ink translate the identity into editor and terminal themes.
 - Interface supports repeated work. Prioritize command paths, state feedback and data landmarks.
 - A dossier can contain an Interface benchmark switcher. Keep its surrounding narrative Editorial.
 - A terminal is Interface. Use cell spacing, line weight, reverse video and textual states.
+- Input, blocking and control modes are separate layers from the artifact mode. Their rules, and the declaration rule (declare in the surface brief, never in product markup), are in [Modes](docs/MODES.md).
 - An optional Ink reading mode is a digital preference. Printed output uses Paper.
 
 ## Read by task
@@ -43,6 +44,7 @@ Ink translate the identity into editor and terminal themes.
 | Oversee an agent run, gate or report | [Agent standards](docs/AGENT-STANDARDS.md), [Interface](docs/INTERFACE.md) | [Instrument](references/interface/instrument/) |
 | Design a dense application | [Interface](docs/INTERFACE.md), [Visualizing data](docs/DATA-VISUALIZATION.md) | [Dashboard](references/interface/dense-dashboard/) |
 | Design a terminal workflow | [Terminal](docs/TERMINAL.md) | [Process review](references/terminal/process-review/) |
+| Declare or change a mode, or design a dialog or blocking state | [Modes](docs/MODES.md), [Interface](docs/INTERFACE.md) | [Instrument](references/interface/instrument/) |
 | Frame a product or architecture decision | [Editorial](docs/EDITORIAL.md), [Visualizing data](docs/DATA-VISUALIZATION.md) | [Architecture proposal](references/editorial/proposal/) |
 
 ## Compose the artifact
