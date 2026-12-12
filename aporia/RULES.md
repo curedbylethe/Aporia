@@ -66,7 +66,7 @@ The parts that survive being moved to a code editor, a phone, or a terminal.
 The printed sheet. Every rule below is `EDIT` and stops at the edge of the page.
 
 - **Paper by default.** Print always uses Paper. Digital publications may offer an explicit Ink
-  reading preference with equivalent hierarchy and contrast. Evidence plates may use either mode. `EDIT`
+  reading preference with equivalent hierarchy and contrast. Evidence plates may use either edition. `EDIT`
 - **One raised sheet in print-like layouts.** Long-form documentation may use a continuous canvas,
   sectional breaks and bounded evidence plates. Keep related material grouped. `EDIT`
 - **One red anchor per page**: a 40 × 2px rule under the wordmark, or the 24px faded star
@@ -144,7 +144,7 @@ An adapter maps Core semantic roles onto a host and declares every deviation.
 ```
 reference  color.ref.*          palette primitives, OKLch and sRGB
    ↓
-semantic   color.{paper,ink}.*  identical role keys per mode
+semantic   color.{paper,ink}.*  identical role keys per edition
    ↓
 component  interactive.*, status.*, editor.*, chart.*, terminal.*
    ↓
@@ -152,7 +152,7 @@ adapter    Helix TOML · Zed JSON · CSS variables · native maps
 ```
 
 - **Ownership.** `aporia/tokens.json` is the only human-edited source of token values.
-  `aporia/build.mjs` resolves the core modes and generates `dist/web/`,
+  `aporia/build.mjs` resolves the core editions and generates `dist/web/`,
   `dist/helix/`, `dist/zed/lacuna.json` and `dist/reports/`. The existing
   `scripts/build-platforms.mjs` maps those resolved roles to other supported
   formats; `scripts/build-gallery.mjs` renders 24 specimens. Neither may choose

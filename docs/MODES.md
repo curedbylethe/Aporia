@@ -319,5 +319,4 @@ eval data shows agents or readers failing without it (owner ruling
 2026-12-12).
 
 The word "mode" in this chapter means structure and behavior only. Paper and
-Ink presentation names used elsewhere in Aporia are identity later renamed by
-their own issue; until then, read them as presentation, not as layers here.
+Ink are editions, a presentation choice, not layers here. See DDR-013.
