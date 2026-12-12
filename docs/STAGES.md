@@ -76,13 +76,19 @@ stage promotes them to Tier 1.
   Design entries carry a `design` marker so the learn stage can find
   the ones to promote.
 
-## Surface ledger — specified only
+## Surface ledger
 
 One entry per surface, with fields: surface, captured, reviewed and
-evidence path. The ledger format is JSON, schema validated.
+evidence path, plus the findings of the last detector scan. The ledger
+format is JSON, schema validated against
+`scripts/surface-ledger.schema.json`.
 
-The ledger is specified only. Build it only once a hook or review
-gate consumes it. Until then, each surface brief carries a Markdown state list:
+The ledger is built. The PostToolUse hook consumes it first: every
+hook run passes `--ledger surface-ledger.json` and the hook upserts one
+entry per scanned surface with that scan's findings. Marking a surface
+captured (rendered evidence taken) and reviewed stays the review gate's
+follow-up; the hook itself only records findings. Until the review gate
+consumes the ledger, each surface brief carries a Markdown state list:
 surface, captured, reviewed, evidence path.
 
 ## Value-free boundary

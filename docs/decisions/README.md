@@ -15,3 +15,4 @@
 - [DDR-013 · Paper and Ink are editions, not modes](013.md)
 - [DDR-014 · Stage model and two-tier design records](014.md)
 - [DDR-015 · Artifact mode classifier and surface brief fields](015.md)
+- [DDR-016 · Deterministic UI detector and surface ledger](016.md)
