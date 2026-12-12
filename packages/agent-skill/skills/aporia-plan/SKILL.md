@@ -19,9 +19,9 @@ Do, per surface:
 2. Classify the artifact mode from the task — reading to learn or do
    versus operating; dense structured work versus short query;
    frequency; medium; audience (criteria: M9 in `docs/MODES.md`) —
-   and declare mode and posture in the brief: mode required for
-   every surface, posture required for a whole Interface surface
-   and optional per region. Never declare them in product markup.
+   and declare in the brief: mode required for every surface,
+   posture required for a whole Interface surface,
+   optional per region. Never declare them in product markup.
 3. Name states to cover and evidence to capture per state.
 4. Keep the Markdown state list: surface, captured, reviewed,
    evidence path.
