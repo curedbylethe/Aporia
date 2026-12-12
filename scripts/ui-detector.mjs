@@ -54,10 +54,16 @@ function lineOf(text, index) {
 
 export function detect(text, file) {
   const findings = [];
-  const push = (index, rule) => findings.push({
-    file, line: lineOf(text, index), rule,
-    fix: byId[rule].fix, source: byId[rule].source,
-  });
+  const seen = new Set();
+  const push = (index, rule) => {
+    const key = `${index}|${rule}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    findings.push({
+      file, line: lineOf(text, index), rule,
+      fix: byId[rule].fix, source: byId[rule].source,
+    });
+  };
   for (const m of text.matchAll(PAIR)) {
     const [, prop, , value] = m;
     // Strip simple var(--name) references: a raw token beside one still counts.
@@ -77,7 +83,7 @@ export function detect(text, file) {
     }
   }
   // PAIR stops values at commas, so colour functions (rgb(1,2,3)) need their own scan.
-  const COLOR_FN = /(?:^|[\s{;,(])([a-zA-Z-]+)\s*:\s*((?:rgba?|hsla?|oklch|oklab|lab|lch|color)\([^)]*\))/g;
+  const COLOR_FN = /(?<![\w-])([a-zA-Z-]+)\s*:\s*["']?((?:rgba?|hsla?|oklch|oklab|lab|lch|color)\([^)]*\))/g;
   for (const m of text.matchAll(COLOR_FN)) {
     if (COLOR_PROPS.test(m[1]) || camelColor.test(m[1])) push(m.index, 'raw-value');
   }

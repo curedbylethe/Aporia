@@ -268,6 +268,10 @@ ok(detector.detect('<button onClick={x}><Plus/></button>', 'x.tsx').some(f => f.
 ok(detector.detect('<button onClick={() => close()}><Plus/></button>', 'x.tsx').some(f => f.rule === 'icon-button-name'), 'JSX icon button with an arrow-function prop is flagged');
 ok(detector.detect('<button onClick={() => close()}><svg></svg></button>', 'x.tsx').some(f => f.rule === 'icon-button-name'), 'JSX svg button with an arrow-function prop is flagged');
 eq(detector.detect('<button onClick={() => close()} aria-label="Close"><Plus/></button>', 'x.tsx'), [], 'named JSX button with an arrow-function prop passes');
+ok(detector.detect("const s = { color: 'rgb(1, 2, 3)', backgroundColor: \"rgba(0, 0, 0, 0.5)\" };", 'x.tsx').some(f => f.rule === 'raw-value'), 'quoted rgb and rgba in a JS style object are flagged');
+eq(detector.detect('.x { color: oklch(0.5 0.2 20); }', 'x.css').filter(f => f.rule === 'raw-value').length, 1, 'space-separated oklch is reported once');
+eq(detector.detect('.x { color: rgb(255 0 0 / 0.5); }', 'x.css').filter(f => f.rule === 'raw-value').length, 1, 'space-separated rgb is reported once');
+eq(detector.detect('.a {\ncolor: rgb(1, 2, 3);\n}\n', 'x.css').find(f => f.rule === 'raw-value')?.line, 2, 'colour at column 0 reports its own line');
 ok(detector.detect('<div style="margin: var(--space) 12px"></div>', 'x.html').some(f => f.rule === 'raw-value'), 'raw px beside a var() reference is flagged');
 ok(detector.detect('<div style="color: var(--fg, #fff)"></div>', 'x.html').some(f => f.rule === 'raw-value'), 'raw colour in a var() fallback is flagged');
 let ledger = { entries: [] };
