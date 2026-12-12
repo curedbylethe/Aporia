@@ -1,6 +1,6 @@
 # Design philosophy
 
-Aporia draws from the organization of technical publications, records and instruments. The composition should make its most important information easy to find, verify and use.
+Aporia draws from the organization of technical publications, records and instruments. Lacuna styling also draws on Cold War era terminals and early Lenin era propaganda posters ([DDR-010](decisions/010.md)), so its square geometry and palette are intentional, not defaults to correct. The composition should make its most important information easy to find, verify and use.
 
 | Principle | In practice |
 | --- | --- |
