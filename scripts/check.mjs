@@ -193,10 +193,11 @@ for(const stage of ['aporia-research','aporia-plan','aporia-implement','aporia-r
 ok(!fs.existsSync(path.join(root,'packages/agent-skill/SKILL.md')),'single agent skill replaced by stage skills');
 ok(read('docs/decisions/014.md').startsWith('# DDR-014 · Stage model and two-tier design records'),'DDR-014 title');
 for(const phrase of ['reading to learn or reading to do versus operating','structured dense work versus a short query','no read, persuade or experience split','until eval data exists']) ok(modesDoc.toLowerCase().includes(phrase),`mode classifier missing phrase: ${phrase}`);
-ok(stagesDoc.toLowerCase().includes('required for every surface'),'stages brief requires mode for every surface');
+for(const phrase of ['dense structured work versus short query','required for every surface','required for a whole interface surface','optional per region','not applicable to editorial','never in product markup']) ok(stagesDoc.toLowerCase().includes(phrase),`stages brief field missing phrase: ${phrase}`);
 const planSkill=read('packages/agent-skill/skills/aporia-plan/SKILL.md').toLowerCase();
 ok(planSkill.includes('required for every surface')&&planSkill.includes('optional per region')&&planSkill.includes('never declare them in product markup'),'plan skill brief-field scope missing');
-ok(read('AGENTS.md').toLowerCase().includes('dense structured work versus short query'),'AGENTS step 2 classifier criteria missing');
+const agentsHead=read('AGENTS.md').split('## Choose a mode')[0].toLowerCase();
+ok(agentsHead.includes('dense structured work versus short query')&&agentsHead.includes('record the choice in the surface brief'),'AGENTS step 2 classifier criteria missing');
 ok(read('docs/decisions/015.md').startsWith('# DDR-015 · Artifact mode classifier and surface brief fields'),'DDR-015 title');
 ok(read('docs/design-decisions/README.md').includes('one record'),'design-decisions record layout missing');
 ok(resolved.exemptions.every(entry=>['ink','both'].includes(entry.edition)&&!('mode' in entry)),'resolved exemption entries use edition key');

@@ -10,7 +10,7 @@ supplies the job, the records and the checks.
 | Stage | Job | Writes |
 | --- | --- | --- |
 | Research | Reuse scan: read the Tier 1 records, inventory existing surfaces and identity sources, and name what can be reused before anything new is designed. | Reuse scan in the plan research record |
-| Plan | Surface brief for each surface: audience, primary task, artifact mode classified from the task (M9 in `docs/MODES.md`; mode required for every surface, posture required for a whole Interface surface and optional per region), identity pointer, states and evidence to capture. | Surface brief (Tier 2) |
+| Plan | Surface brief for each surface: audience, primary task, artifact mode classified from the task — reading to learn or do versus operating; dense structured work versus short query; frequency; medium; audience (M9 in `docs/MODES.md`; mode required for every surface, posture required for a whole Interface surface and optional per region), identity pointer, states and evidence to capture. | Surface brief (Tier 2) |
 | Implement | Reuse first, then build, then render the artifact and look at the rendered result. | Rendered evidence (Tier 2) |
 | Review | Rubric: deterministic checks, the anti-pattern catalogue, and comparison of rendered evidence against the surface brief. | Review findings (Tier 2) |
 | Learn | Corrections become rules: promote a recurring correction to a Tier 1 record; a one-off correction stays in the task record. | Tier 1 decision record or `PRODUCT.md` update |
@@ -61,14 +61,12 @@ product decisions in `docs/design-decisions/`.
 Tier 2 records belong to one task and die with it, unless the learn
 stage promotes them to Tier 1.
 
-- Surface brief: one per surface. Fields: surface, audience, primary
-  task, artifact mode with the classifier criteria behind it (required
-  for every surface; see M9 in [Modes](MODES.md)), posture (required
-  for a whole Interface surface, optional per region of a hybrid, not
-  applicable to Editorial; see the posture field in
-  [Interface](INTERFACE.md)), identity pointer, states to cover,
-  evidence to capture. Declared in the brief only, never in product
-  markup.
+- Surface brief: one per surface. Fields: surface, audience, primary task,
+  artifact mode with the classifier criteria behind it (required for every surface;
+  see M9 in [Modes](MODES.md)), posture (required for a whole Interface surface,
+  optional per region of a hybrid, not applicable to Editorial; see the posture
+  field in [Interface](INTERFACE.md)), identity pointer, states to cover, evidence
+  to capture. Declared in the brief only, never in product markup.
 - Rendered evidence: the captured output for a state, with its path
   and how it was captured. Evidence supports a claim in review; a
   claim alone is not evidence.
