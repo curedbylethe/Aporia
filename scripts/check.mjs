@@ -316,6 +316,8 @@ const codexAdapter = read('adapters/codex/aporia-ui-detector.json');
 ok(codexAdapter.includes('PostToolUse') && codexAdapter.includes('--hook codex') && codexAdapter.includes('--ledger surface-ledger.json'), 'Codex adapter wires detector hook with ledger');
 const opencodeAdapter = read('adapters/opencode/aporia-ui-detector.ts');
 ok(opencodeAdapter.includes('execute.after') && opencodeAdapter.includes('scripts/ui-detector.mjs'), 'OpenCode adapter registers execute.after on the detector');
+ok(opencodeAdapter.includes('"node"') && !opencodeAdapter.includes('process.execPath'), 'OpenCode adapter spawns node directly instead of the OpenCode binary');
+ok(opencodeAdapter.includes('WRITE_TOOLS'), 'OpenCode adapter ignores non-write tools');
 ok(read('adapters/README.md').includes('excluded until devalued'), 'adapters README states style-bound exclusion');
 ok(read('adapters/README.md').includes('Vercel web-interface-guidelines (MIT)'), 'adapters README cites Vercel attribution');
 ok(read('docs/decisions/016.md').startsWith('# DDR-016 · Deterministic UI detector and surface ledger'), 'DDR-016 title');

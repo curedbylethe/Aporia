@@ -18,12 +18,15 @@ export function editedFiles(event) {
   return [];
 }
 
+const WRITE_TOOLS = new Set(["write", "edit", "multiedit", "patch", "apply_patch"]);
+
 export async function handleAfter(event) {
+  if (event?.tool && !WRITE_TOOLS.has(String(event.tool).toLowerCase())) return;
   const files = editedFiles(event);
   if (!files.length) return;
   const { spawnSync } = await import("node:child_process");
   const result = spawnSync(
-    process.execPath ?? "node",
+    "node",
     ["scripts/ui-detector.mjs", "--ledger", "surface-ledger.json", "--files", ...files],
     { encoding: "utf8" },
   );

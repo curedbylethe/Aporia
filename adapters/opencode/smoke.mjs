@@ -49,7 +49,8 @@ try {
     process.exit(1);
   }
   await handleAfter({ tool: 'edit', input: { file_path: good } });
-  await handleAfter({ tool: 'read', input: {} });
+  try { await handleAfter({ tool: 'read', input: { file_path: bad } }); }
+  catch { console.error('SMOKE_FAIL read tool triggered the detector'); process.exit(1); }
   console.log(`SMOKE_OK execute.after handler threw findings for bad file, passed good file (via ${via})`);
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
