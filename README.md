@@ -1,10 +1,12 @@
 # Aporia
 
-Aporia is an archival design system for technical publications, software interfaces and terminals. Its identity comes from structure, useful density, restrained color and evidence the reader can inspect.
+Aporia is a value-free design method for technical publications, software interfaces and terminals. Adopting it gives a team a structured brief for every artifact (audience, purpose and primary task stated first), gates on consequential actions in proportion to risk, and a run that ends with verifiable evidence instead of a success claim. The method carries no visual values: it states what a brief, a gate and an evidence bundle must contain, and leaves colour, type and geometry to an identity.
+
+Adopt the method in Engentic with `Design: Aporia`. A repository takes Lacuna as its identity, supplies its own identity, or takes no identity package; the method binds either way.
 
 ![Aporia identity plate. Form follows evidence.](docs/screenshots/aporia-identity.png)
 
-**Lacuna Paper and Lacuna Ink** are Aporia's generated editor and terminal themes.
+**Lacuna Paper and Lacuna Ink** are the first identity package's generated editor and terminal themes: the archival, documentary instance of the method in this repository.
 
 ## Design with Aporia
 
