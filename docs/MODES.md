@@ -41,7 +41,9 @@ Declare every mode in the surface brief in the plan, before the artifact is
 built. The brief names the artifact mode, the input, blocking and control
 modes the surface uses, and every transition between them. On a hybrid
 artifact the brief also names the governing mode of each region and the
-handoff rule at each boundary (M10). Region posture is optional in the brief.
+handoff rule at each boundary (M10). Posture is required in the brief for a
+whole Interface surface and optional per region; its values and the daemonic
+rules are defined in [Interface](INTERFACE.md).
 
 Never declare a mode or posture in product markup: no attribute, front matter,
 comment or other in-file marker carries it. Earlier proposals to require a
@@ -309,9 +311,10 @@ observation before acting.
 ## Provisional vocabulary
 
 Vocabulary here is provisional. Keep Editorial and Interface as the two
-artifact modes. Posture is an optional Interface attribute in the surface
-brief (see Declaration); its values are defined by a separate issue, not
-here. Do not split Editorial in this chapter. A split is decided only after
+artifact modes. Posture is an Interface attribute: required in the surface
+brief for a whole Interface surface, optional per region, with its values and
+daemonic rules defined in [Interface](INTERFACE.md) (see Declaration). Do not
+split Editorial in this chapter. A split is decided only after
 eval data shows agents or readers failing without it (owner ruling
 2026-12-12).
 
