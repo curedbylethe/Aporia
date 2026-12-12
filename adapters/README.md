@@ -65,6 +65,7 @@ hook is a live consumer of the surface ledger
 scanned surface: `surface`, `captured`, `reviewed`, `evidence`, and the
 `findings` for that scan. The hook only records findings
 (new entries start `captured`/`reviewed` false and existing marks
-are preserved); marking a surface captured with
-rendered evidence and reviewed is the review gate's job. A ledger
+are preserved); marking is done by the stages through the same CLI:
+`--mark captured` at evidence capture and `--mark reviewed` at
+review, each with `--evidence <path>`. A ledger
 write error never changes the hook exit code.

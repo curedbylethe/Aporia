@@ -374,6 +374,10 @@ ok(opencodeAdapter.includes('WRITE_TOOLS'), 'OpenCode adapter ignores non-write 
 ok(read('adapters/README.md').includes('excluded until devalued'), 'adapters README states style-bound exclusion');
 ok(read('adapters/README.md').includes('Vercel web-interface-guidelines (MIT)'), 'adapters README cites Vercel attribution');
 ok(read('docs/decisions/016.md').startsWith('# DDR-016 · Deterministic UI detector and surface ledger'), 'DDR-016 title');
+ok(read('docs/decisions/016.md').includes('Resolution (2026-12-13): marking landed'), 'DDR-016 records --mark resolution');
+ok(!stagesDoc.includes("stays the review gate's"), 'stages doc marking follow-up resolved');
+ok(read('packages/agent-skill/skills/aporia-implement/SKILL.md').includes('--mark captured'), 'implement skill marks captured');
+ok(read('packages/agent-skill/skills/aporia-review/SKILL.md').includes('--mark reviewed'), 'review skill marks reviewed');
 ok(read('scripts/package-skill.mjs').includes("cpSync('adapters'"), 'package-skill ships adapters');
 ok(read('scripts/package-skill.mjs').includes("cpSync('scripts/ui-detector.mjs'"), 'package-skill ships the detector');
 ok(read('scripts/package-skill.mjs').includes("cpSync('scripts/surface-ledger.schema.json'"), 'package-skill ships the ledger schema');

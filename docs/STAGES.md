@@ -85,11 +85,14 @@ format is JSON, schema validated against
 
 The ledger is built. The PostToolUse hook consumes it first: every
 hook run passes `--ledger surface-ledger.json` and the hook upserts one
-entry per scanned surface with that scan's findings. Marking a surface
-captured (rendered evidence taken) and reviewed stays the review gate's
-follow-up; the hook itself only records findings. Until the review gate
-consumes the ledger, each surface brief carries a Markdown state list:
-surface, captured, reviewed, evidence path.
+entry per scanned surface with that scan's findings. The hook itself
+only records findings. Marking is the stages' job, through the
+detector's `--mark` mode: the implement stage marks a surface captured
+once rendered evidence is taken, and the review gate marks it reviewed
+once reviewed, each with its evidence path. Until a surface has a
+ledger entry, the surface brief carries its Markdown state list
+(surface, captured, reviewed, evidence path) as the projection of the
+ledger, not the record.
 
 ## Value-free boundary
 
