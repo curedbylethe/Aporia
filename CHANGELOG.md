@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added an artifact-mode classifier to plan-stage guidance (M9 in `docs/MODES.md`, restated in `docs/STAGES.md`, the plan skill and `AGENTS.md` step 2): reading to learn or do versus operating, structured dense work versus a short query, frequency, medium and audience; minimum sufficient interaction breaks ties. The surface brief now requires mode for every surface and posture for a whole Interface surface (optional per region, not applicable to Editorial), declared in the brief only, never in product markup. The classifier stays Editorial/Interface only until eval data exists. Recorded DDR-015. No JSON surface ledger built; the brief state list stays Markdown.
+
 - Defined the five-stage model and two-tier design records (`docs/STAGES.md`, DDR-014): research reuse scan, plan surface brief, implement reuse-first with render-and-look, review rubric with deterministic checks and screenshots, learn corrections-become-rules. Tier 1 is `PRODUCT.md`, one identity source pointer (`DESIGN-TBD` when none), and one design-decision record per decision in `docs/design-decisions/`; Tier 2 is the surface brief, rendered evidence, review findings and marked task decisions in the plan. The JSON surface ledger is specified only, built when a hook or review gate consumes it. Replaced the single portable skill with five stage-scoped, value-free skills under `packages/agent-skill/skills/`.
 
 - Renamed Paper and Ink modes to editions (Lacuna presentation): prose, decision records, build identifiers and the resolved contrast and exemption keys now say edition, with values unchanged. `data-theme` stays a presentation selector, not a mode declaration. Recorded DDR-013 and updated DDR-008.
