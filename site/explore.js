@@ -1,5 +1,5 @@
 const filter = document.querySelector('#token-filter');
-const readingMode = document.querySelector('#reading-mode');
+const readingEdition = document.querySelector('#reading-mode');
 const roles = document.querySelector('#roles');
 const roleCount = document.querySelector('#role-count');
 
@@ -30,9 +30,9 @@ function filterRoles() {
   roleCount.textContent = count ? `${count} ${count === 1 ? 'role' : 'roles'}` : 'No matching roles';
 }
 filter.oninput = filterRoles;
-readingMode.onclick = () => {
+readingEdition.onclick = () => {
   const ink = document.documentElement.dataset.theme === 'paper';
   document.documentElement.dataset.theme = ink ? 'ink' : 'paper';
-  readingMode.setAttribute('aria-pressed', String(ink));
+  readingEdition.setAttribute('aria-pressed', String(ink));
 };
 filterRoles();

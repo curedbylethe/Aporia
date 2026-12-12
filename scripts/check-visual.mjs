@@ -124,7 +124,7 @@ try {
   await open('site/index.html');
   await page.locator('#token-filter').fill('syntax.keyword');
   assert.equal(await page.locator('#roles tr:visible').count(), 1);
-  await page.locator('#reading-mode').click();
+  await page.locator('#reading-edition').click();
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'ink');
   await page.emulateMedia({ media: 'print' });
   assert.equal(await page.locator('body').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(237, 228, 211)');

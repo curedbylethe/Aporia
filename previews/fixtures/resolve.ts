@@ -1,11 +1,11 @@
 // Aporia / Lacuna
-interface Theme { name: string; mode: 'paper' | 'ink'; }
+interface Theme { name: string; edition: 'paper' | 'ink'; }
 const themes: Theme[] = [
-  { name: 'Lacuna Paper', mode: 'paper' },
-  { name: 'Lacuna Ink', mode: 'ink' },
+  { name: 'Lacuna Paper', edition: 'paper' },
+  { name: 'Lacuna Ink', edition: 'ink' },
 ];
-function resolve(mode: Theme['mode'], limit = 2) {
+function resolve(edition: Theme['edition'], limit = 2) {
   return themes
-    .filter(theme => theme.mode === mode)
+    .filter(theme => theme.edition === edition)
     .slice(0, limit);
 }
