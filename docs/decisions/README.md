@@ -11,3 +11,4 @@
 - [DDR-009 · Aporia method, Lacuna identity](009.md)
 - [DDR-010 · Lacuna lineage](010.md)
 - [DDR-011 · Four-layer mode model](011.md)
+- [DDR-012 · Interface posture](012.md)
