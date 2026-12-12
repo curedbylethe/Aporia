@@ -162,6 +162,15 @@ for(const [i,head] of modeHeads.entries()){
 ok(!/#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})\b|rgb\(|var\(--/.test(modesDoc),'mode chapter stays value-free: no hex, rgb, or token values');
 for(const phrase of ['silent or indirect transitions','approve or destroy in another','instruction alone','in product markup'])
   ok(modesDoc.toLowerCase().includes(phrase),`mode chapter missing prohibition or declaration phrase: ${phrase}`);
+const interfaceDoc=read('docs/INTERFACE.md');
+const postureSection=interfaceDoc.slice(interfaceDoc.indexOf('## Posture'),interfaceDoc.indexOf('\nUse an ink primary action'));
+ok(postureSection.length>0,'interface posture section missing');
+for(const value of ['Sovereign','Transient','Auxiliary','Daemonic (background)'])
+  ok(postureSection.includes(`| ${value} |`),`posture value missing: ${value}`);
+for(const phrase of ['transient interruptions','exact target','parameters','reversibility','status visible during the run','summary with evidence at completion','required for a whole interface surface','optional per region'])
+  ok(postureSection.toLowerCase().includes(phrase),`posture section missing phrase: ${phrase}`);
+ok(!/#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})\b|rgb\(|var\(--/.test(postureSection),'posture section stays value-free: no hex, rgb, or token values');
+ok(modesDoc.includes('[Interface](INTERFACE.md)'),'mode chapter points at the Interface posture definition');
 const designMd=read('DESIGN.md');
 ok(designMd.startsWith('---\nversion: alpha\nname: Lacuna\n'),'DESIGN.md frontmatter missing');
 ok(designMd.includes('Generated from `aporia/tokens.json` by `npm run build`'),'DESIGN.md generated-source note missing');

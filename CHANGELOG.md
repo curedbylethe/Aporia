@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Defined posture as a value-free Interface attribute (`docs/INTERFACE.md`): sovereign, transient, auxiliary and daemonic (background), with daemonic rules for background runs (transient interruptions only, gate contents on approval, visible status, summary with evidence) and a surface-brief posture field required for a whole Interface surface and optional per region.
+
+- Recorded DDR-012: posture values extend DDR-011; Editorial gains no posture and stays unsplit until eval data decides otherwise.
+
 - Added a value-free four-layer mode chapter (`docs/MODES.md`, principles M1 to M11) covering input, blocking, control and artifact modes, with the terminal and dialog rules folded in, the declaration rule (surface brief in the plan, never product markup), and explicit prohibitions on silent transitions, overloaded inputs and instruction-only enforcement.
 
 - Recorded DDR-011: the four-layer mode model extends DDR-002. Mode is declared in the surface brief, region posture is optional, and vocabulary stays provisional until eval data decides otherwise.
