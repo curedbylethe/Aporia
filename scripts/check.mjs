@@ -14,7 +14,7 @@ const ok=(value,msg)=>{assert.ok(value,msg);checks++;};
 const eq=(a,b,msg)=>{assert.deepEqual(a,b,msg);checks++;};
 const rel=(folder)=>fs.readdirSync(path.join(root,folder),{withFileTypes:true}).filter(f=>f.isFile()).map(f=>f.name);
 const canon=json('aporia/tokens.json'); const resolved=json('dist/web/tokens.resolved.json');
-ok(canon.color?.paper && canon.color?.ink,'canonical tree must define both modes');
+ok(canon.color?.paper && canon.color?.ink,'canonical tree must define both editions');
 const leaves = (tree, prefix = '') => Object.entries(tree).flatMap(([key, token]) => {
   const name = prefix ? `${prefix}.${key}` : key;
   if (key.startsWith('$')) return [];
@@ -41,21 +41,21 @@ for (const [name, role] of Object.entries(canon.type)) {
     ok(read('dist/web/aporia.css').includes(`--type-${name}-${metric}: `), `missing CSS type role ${name}.${metric}`);
   }
 }
-const contrast = new Map(resolved.contrast.map(pair => [`${pair.mode}/${pair.fg}/${pair.bg}`, pair]));
+const contrast = new Map(resolved.contrast.map(pair => [`${pair.edition}/${pair.fg}/${pair.bg}`, pair]));
 eq(contrast.size, resolved.contrast.length, 'unique contrast pairs');
-const requirePair = (mode, fg, bg, min) => {
-  const pair = contrast.get(`${mode}/${fg}/${bg}`);
-  ok(pair?.pass && pair.min === min, `missing or failed contrast ${mode} ${fg} on ${bg}`);
+const requirePair = (edition, fg, bg, min) => {
+  const pair = contrast.get(`${edition}/${fg}/${bg}`);
+  ok(pair?.pass && pair.min === min, `missing or failed contrast ${edition} ${fg} on ${bg}`);
 };
-for (const mode of ['paper', 'ink']) {
+for (const edition of ['paper', 'ink']) {
   for (const fg of paperKeys.filter(key => key.startsWith('syntax.'))) {
     for (const bg of ['bg.canvas', 'editor.line-active', 'editor.selection', 'editor.search-match', 'editor.diff-added', 'editor.diff-removed'])
-      requirePair(mode, fg, bg, 4.5);
+      requirePair(edition, fg, bg, 4.5);
   }
-  for (const fg of paperKeys.filter(key => key.startsWith('chart.'))) requirePair(mode, fg, 'bg.canvas', 3);
-  requirePair(mode, 'fg.primary', 'bg.canvas', 4.5);
-  requirePair(mode, 'border.focus', 'bg.canvas', 3);
-  requirePair(mode, 'terminal.fg', 'terminal.bg', 4.5);
+  for (const fg of paperKeys.filter(key => key.startsWith('chart.'))) requirePair(edition, fg, 'bg.canvas', 3);
+  requirePair(edition, 'fg.primary', 'bg.canvas', 4.5);
+  requirePair(edition, 'border.focus', 'bg.canvas', 3);
+  requirePair(edition, 'terminal.fg', 'terminal.bg', 4.5);
 }
 ok(resolved.contrast.every(({ ratio, min, pass }) => pass && ratio >= min), 'contrast regression');
 const sem=Object.fromEntries(resolved.semantic.map(s=>[s.key,s]));
@@ -92,7 +92,7 @@ for(const m of ['paper','ink']){
 }
 const zed=json('dist/zed/lacuna.json');
 eq(zed.$schema,'https://zed.dev/schema/themes/v0.2.0.json','Zed published schema version');
-eq(zed.themes.length,2,'Zed family modes');
+eq(zed.themes.length,2,'Zed family editions');
 for(const [i,m] of ['paper','ink'].entries()){
   const z=zed.themes[i];
   eq(z.appearance,m==='paper'?'light':'dark',`Zed ${m} appearance`);
@@ -119,10 +119,10 @@ for(const name of rel('previews/dist').filter(f=>f.endsWith('.html'))){
   }
 }
 for (const host of ['helix', 'zed'])
-  for (const mode of ['paper', 'ink'])
+  for (const edition of ['paper', 'ink'])
     for (const lang of ['go', 'rust', 'typescript'])
       for (const kind of ['work', 'specimen'])
-        ok(read('previews/dist/index.html').includes(`href="${host}-${mode}-${lang}-${kind}.html"`), `gallery entry ${host}/${mode}/${lang}/${kind}`);
+        ok(read('previews/dist/index.html').includes(`href="${host}-${edition}-${lang}-${kind}.html"`), `gallery entry ${host}/${edition}/${lang}/${kind}`);
 const gallery = read('previews/dist/index.html');
 for (const role of ['keyword', 'type', 'string', 'comment', 'number']) {
   ok(gallery.includes(`data-syntax="${role}"`), `gallery sample missing syntax role ${role}`);
@@ -172,14 +172,21 @@ for(const phrase of ['transient interruptions','exact target','parameters','reve
   ok(postureSection.toLowerCase().includes(phrase),`posture section missing phrase: ${phrase}`);
 ok(!/#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})\b|rgb\(|var\(--/.test(postureSection),'posture section stays value-free: no hex, rgb, or token values');
 ok((modesDoc.match(/\[Interface\]\(INTERFACE\.md\)/g)||[]).length>=2,'mode chapter points at the Interface posture definition');
+const buildSrc=read('aporia/build.mjs'),platformsSrc=read('scripts/build-platforms.mjs');
+ok(buildSrc.includes("const editions = ['paper', 'ink'];")&&!buildSrc.includes('const modes'),'build defines editions, not modes');
+ok(platformsSrc.includes("const editions = ['paper', 'ink'];")&&!platformsSrc.includes('const modes'),'platform build defines editions, not modes');
+ok(resolved.contrast.every(pair=>['paper','ink'].includes(pair.edition)&&!('mode' in pair)),'resolved contrast entries use edition key');
+ok(read('AGENTS.md').includes('Ink edition')&&!read('AGENTS.md').includes('reading mode'),'presentation choice named edition in AGENTS.md');
+ok(read('docs/decisions/008.md').startsWith('# DDR-008 · Digital reading editions'),'DDR-008 title names editions');
+ok(read('docs/decisions/013.md').includes('Paper and Ink are editions, not modes'),'DDR-013 records editions, not modes');
 const designMd=read('DESIGN.md');
 ok(designMd.startsWith('---\nversion: alpha\nname: Lacuna\n'),'DESIGN.md frontmatter missing');
 ok(designMd.includes('Generated from `aporia/tokens.json` by `npm run build`'),'DESIGN.md generated-source note missing');
-const solidHex=(mode,value)=>{
+const solidHex=(edition,value)=>{
   if(hex.test(value))return value.toUpperCase();
   const match=/^rgb\(\s*(\d+)\s+(\d+)\s+(\d+)\s*\/\s*([\d.]+)\s*\)$/.exec(value);
-  ok(match,`DESIGN.md source ${mode} value not solid: ${value}`);
-  const bg=sem['bg.canvas'][mode]; const alpha=Number(match[4]);
+  ok(match,`DESIGN.md source ${edition} value not solid: ${value}`);
+  const bg=sem['bg.canvas'][edition]; const alpha=Number(match[4]);
   return '#'+[1,2,3].map((i,j)=>Math.round(Number(match[i])*alpha+parseInt(bg.slice(1+2*j,3+2*j),16)*(1-alpha)).toString(16).padStart(2,'0')).join('').toUpperCase();
 };
 for(const entry of resolved.semantic)for(const m of ['paper','ink']){
