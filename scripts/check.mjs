@@ -159,10 +159,23 @@ const solidHex=(mode,value)=>{
   const bg=sem['bg.canvas'][mode]; const alpha=Number(match[4]);
   return '#'+[1,2,3].map((i,j)=>Math.round(Number(match[i])*alpha+parseInt(bg.slice(1+2*j,3+2*j),16)*(1-alpha)).toString(16).padStart(2,'0')).join('').toUpperCase();
 };
-for(const entry of resolved.semantic)for(const m of ['paper','ink'])
-  ok(designMd.includes(`"${solidHex(m,entry[m])}"`),`DESIGN.md missing ${m}.${entry.key} value`);
-for(const name of Object.keys(resolved.typography))
-  ok(designMd.includes(`  ${name}:`),`DESIGN.md missing typography ${name}`);
+for(const entry of resolved.semantic)for(const m of ['paper','ink']){
+  const parts=entry.key.split('.');
+  const line=`${' '.repeat(2+2*parts.length)}${JSON.stringify(parts.at(-1))}: ${JSON.stringify(solidHex(m,entry[m]))}`;
+  ok(designMd.includes(line),`DESIGN.md missing ${m}.${entry.key} value`);
+}
+for(const [name,role] of Object.entries(resolved.typography)){
+  const fam=canon.font[name==='masthead'||name==='display'?'display':name==='code'?'mono':'body'].$value.join(', ');
+  const size=role.size.startsWith('clamp(')?role.size.slice(6).split(',')[0].trim():role.size;
+  const start=designMd.indexOf(`\n  ${name}:\n`);
+  ok(start>0,`DESIGN.md missing typography ${name}`);
+  const block=designMd.slice(start,start+500);
+  ok(block.includes(`    fontFamily: ${JSON.stringify(fam)}`),`DESIGN.md typography ${name} fontFamily`);
+  ok(block.includes(`    fontSize: ${JSON.stringify(size)}`),`DESIGN.md typography ${name} fontSize`);
+  ok(block.includes(`    lineHeight: ${role.leading}`),`DESIGN.md typography ${name} lineHeight`);
+  ok(block.includes(`    letterSpacing: ${role.tracking}`),`DESIGN.md typography ${name} letterSpacing`);
+  ok(block.includes(`    fontWeight: ${role.weight}`),`DESIGN.md typography ${name} fontWeight`);
+}
 const designHeads=['## Overview','## Colors','## Typography','## Layout','## Shapes','## Motion & Micro-interaction','## Voice & Content Strategy','## Components',"## Do's and Don'ts"];
 const designPos=designHeads.map(h=>designMd.indexOf(`\n${h}\n`));
 ok(designPos.every((pos,i)=>pos>0&&(i===0||pos>designPos[i-1])),'DESIGN.md sections missing or out of order');

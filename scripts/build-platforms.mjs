@@ -216,8 +216,8 @@ function designMd() {
   const canon = JSON.parse(fs.readFileSync(path.join(root, 'aporia/tokens.json'), 'utf8'));
   const yamlMap = (obj, indent) => Object.entries(obj).flatMap(([k, v]) =>
     v && typeof v === 'object'
-      ? [`${indent}${k}:`, ...yamlMap(v, indent + '  ')]
-      : [`${indent}${k}: ${JSON.stringify(v)}`]);
+      ? [`${indent}${JSON.stringify(k)}:`, ...yamlMap(v, indent + '  ')]
+      : [`${indent}${JSON.stringify(k)}: ${JSON.stringify(v)}`]);
   const colorTree = (mode) => {
     const tree = {};
     for (const { key } of resolved.semantic) {
@@ -245,19 +245,19 @@ function designMd() {
   lines.push('typography:');
   for (const [name, role] of Object.entries(resolved.typography)) {
     lines.push(`  ${name}:`,
-      `    fontFamily: ${typeFamily(name)}`,
+      `    fontFamily: ${JSON.stringify(typeFamily(name))}`,
       `    fontSize: "${role.size.startsWith('clamp(') ? role.size.slice(6).split(',')[0].trim() : role.size}"`,
       `    lineHeight: ${role.leading}`,
       `    letterSpacing: ${role.tracking}`,
       `    fontWeight: ${role.weight}`);
   }
   lines.push('rounded:');
-  for (const [k, v] of Object.entries(canon.radius)) lines.push(`  ${k}: "${v.$value}"`);
+  for (const [k, v] of Object.entries(canon.radius)) lines.push(`  ${JSON.stringify(k)}: ${JSON.stringify(v.$value)}`);
   lines.push('spacing:');
   for (const [k, v] of Object.entries(canon.space)) lines.push(`  "${k}": "${v.$value}"`);
   lines.push('motion:');
   for (const k of ['fast', 'normal', 'deliberate']) {
-    lines.push(`  ${k}:`, `    duration: ${canon.motion[k].$value}`, `    timingFunction: ${ease}`);
+    lines.push(`  ${k}:`, `    duration: ${JSON.stringify(canon.motion[k].$value)}`, `    timingFunction: ${JSON.stringify(ease)}`);
   }
   lines.push('components:');
   for (const m of modes) {
@@ -268,6 +268,7 @@ function designMd() {
   }
   lines.push('---', '');
   const refBullets = resolved.refs.map(r => `- **${r.name} (${r.hex}):** ${r.desc}`).join('\n');
+  const clampRanges = Object.entries(resolved.typography).filter(([, r]) => r.size.startsWith('clamp(')).map(([n, r]) => `${n} \`${r.size}\``).join(', ');
   const motionLines = ['fast', 'normal', 'deliberate']
     .map(k => `- **${k}:** ${canon.motion[k].$value} (${canon.motion[k].$description})`).join('\n');
   lines.push(
@@ -296,7 +297,7 @@ function designMd() {
     '## Typography',
     '',
     `Display: ${fontStack('display')}. Body: ${fontStack('body')}. Mono: ${fontStack('mono')}.`,
-    'Where a canonical size is a responsive `clamp(...)` range, frontmatter `fontSize` is its minimum; the full clamp value is in `aporia/tokens.json`.',
+    'Where a canonical size is a responsive `clamp(...)` range, frontmatter `fontSize` is its minimum. Full ranges: ' + clampRanges + '. The canonical values are in `aporia/tokens.json`.',
     'Reserve display type for short entries. Use body type for instructions and controls.',
     '',
     '## Layout',
