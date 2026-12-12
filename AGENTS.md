@@ -19,7 +19,7 @@ Ink translate the identity into editor and terminal themes.
 
 1. `aporia/tokens.json` owns values. `aporia/RULES.md` owns scope and binding rules.
 2. `docs/decisions/` records the reasoning. `docs/ARCHITECTURE.md` documents the build and adapters.
-3. `DESIGN.md` and the guides summarize how to apply the rules.
+3. `DESIGN.md` is a generated export of `aporia/tokens.json` (rebuilt by `npm run build`; do not edit it directly). `DESIGN.md` and the guides summarize how to apply the rules.
 4. Generated examples demonstrate one application. Actual host captures show runtime evidence.
 5. Adapt examples to each task and medium. Sample data and layout belong to their individual examples.
 

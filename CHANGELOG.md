@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a generated `DESIGN.md` export from `aporia/tokens.json`, covering the semantic Paper and Ink colors, typography, spacing, shape, and motion with prose rationale. The export is rebuilt on every build and checked for drift with `npm run check:drift`.
+
 - Added a value-free agent standards catalogue (first cut) and agent run state model: containment, risk-proportional gates, ask-versus-assume, interrupt and rollback, and evidence bundles, with content-only artifact contracts.
 
 - Recorded DDR-009: Aporia is the method, Lacuna is the first identity package. Defined the two-axis scope tags (METHOD/EDIT/UI/PLATFORM and IDENTITY/LACUNA) that supersede CORE for new proposals.
