@@ -258,6 +258,15 @@ ok(detector.validateLedger({}).length > 0, 'surface ledger rejects missing entri
 ok(detector.validateLedger({ entries: [{ surface: 'a.html', captured: true, reviewed: false }] }).length > 0, 'surface ledger requires evidence path');
 ok(detector.validateLedger({ entries: [{ ...goodLedger.entries[0], surprise: true }] }).length > 0, 'surface ledger rejects unknown fields');
 ok(detector.validateLedger({ entries: [{ ...goodLedger.entries[0], captured: 'yes' }] }).length > 0, 'surface ledger rejects wrong field types');
+ok(detector.validateLedger({ entries: [{ ...goodLedger.entries[0], findings: 'nope' }] }).length > 0, 'surface ledger rejects non-array findings');
+ok(detector.validateLedger({ entries: [{ ...goodLedger.entries[0], findings: [{ bogus: 1 }] }] }).length > 0, 'surface ledger rejects malformed finding items');
+ok(detector.validateLedger({ entries: [{ ...goodLedger.entries[0], findings: [{ file: 'a', line: 0, rule: 1, fix: 2 }] }] }).length > 0, 'surface ledger rejects bad finding field types');
+ok(detector.validateLedger({ entries: [], surprise: 1 }).length > 0, 'surface ledger rejects unknown top-level fields');
+ok(detector.validateLedger({ entries: [null] }).length > 0, 'surface ledger rejects null entries without throwing');
+eq(detector.detect('<button><img alt="Close"></button>', 'x.html'), [], 'icon button with img alt text passes');
+ok(detector.detect('<button onClick={x}><Plus/></button>', 'x.tsx').some(f => f.rule === 'icon-button-name'), 'JSX icon button without a name is flagged');
+ok(detector.detect('<div style="margin: var(--space) 12px"></div>', 'x.html').some(f => f.rule === 'raw-value'), 'raw px beside a var() reference is flagged');
+ok(detector.detect('<div style="color: var(--fg, #fff)"></div>', 'x.html').some(f => f.rule === 'raw-value'), 'raw colour in a var() fallback is flagged');
 let ledger = { entries: [] };
 ledger = detector.upsertEntry(ledger, { surface: 'a.html', captured: false, reviewed: false, evidence: 'a.html', findings: [] });
 ledger = detector.upsertEntry(ledger, { surface: 'a.html', captured: true, reviewed: false, evidence: 'a.html', findings: [] });
@@ -273,7 +282,22 @@ try {
   const fileRun = spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--files', badPath], { encoding: 'utf8' });
   eq(fileRun.status, 2, 'UI detector CLI exits 2 on findings');
   ok(fileRun.stderr.includes('zoom-disabled'), 'UI detector CLI prints findings to stderr');
+  const ledgerPath = path.join(tmpDir, 'surface-ledger.json');
+  const claudeRun = spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--hook', 'claude-code', '--ledger', ledgerPath], { input: JSON.stringify({ tool_name: 'Edit', tool_input: { file_path: badPath } }), encoding: 'utf8' });
+  eq(claudeRun.status, 2, 'UI detector Claude Code hook exits 2 on findings');
+  const writtenLedger = JSON.parse(fs.readFileSync(ledgerPath, 'utf8'));
+  eq(detector.validateLedger(writtenLedger), [], 'hook-written ledger validates against the schema');
+  eq(writtenLedger.entries.map(e => e.surface), [badPath], 'hook ledger records the scanned surface');
+  const codexRun = spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--hook', 'codex'], { input: JSON.stringify({ tool_name: 'apply_patch', tool_input: { command: `*** Begin Patch\n*** Update File: ${badPath}\n*** End Patch` } }), encoding: 'utf8' });
+  eq(codexRun.status, 2, 'UI detector Codex hook exits 2 on patch findings');
+  ok(codexRun.stderr.includes('zoom-disabled'), 'Codex hook scans the patched file on disk');
 } finally { fs.rmSync(tmpDir, { recursive: true, force: true }); }
+const rootLedger = path.join(root, 'surface-ledger.json');
+const hadRootLedger = fs.existsSync(rootLedger);
+const smokeRun = spawnSync(process.execPath, [path.join(root, 'adapters/opencode/smoke.mjs')], { cwd: root, encoding: 'utf8' });
+if (!hadRootLedger) fs.rmSync(rootLedger, { force: true });
+eq(smokeRun.status, 0, 'OpenCode adapter smoke harness passes in the gate');
+ok((smokeRun.stdout + smokeRun.stderr).includes('SMOKE_OK'), 'OpenCode smoke harness reports handler success');
 const claudeAdapter = read('adapters/claude-code/aporia-ui-detector.json');
 ok(claudeAdapter.includes('PostToolUse') && claudeAdapter.includes('--hook claude-code') && claudeAdapter.includes('--ledger surface-ledger.json'), 'Claude Code adapter wires detector hook with ledger');
 const codexAdapter = read('adapters/codex/aporia-ui-detector.json');
@@ -284,5 +308,7 @@ ok(read('adapters/README.md').includes('excluded until devalued'), 'adapters REA
 ok(read('adapters/README.md').includes('Vercel web-interface-guidelines (MIT)'), 'adapters README cites Vercel attribution');
 ok(read('docs/decisions/016.md').startsWith('# DDR-016 · Deterministic UI detector and surface ledger'), 'DDR-016 title');
 ok(read('scripts/package-skill.mjs').includes("cpSync('adapters'"), 'package-skill ships adapters');
+ok(read('scripts/package-skill.mjs').includes("cpSync('scripts/ui-detector.mjs'"), 'package-skill ships the detector');
+ok(read('scripts/package-skill.mjs').includes("cpSync('scripts/surface-ledger.schema.json'"), 'package-skill ships the ledger schema');
 console.log(`aporia: ${checks} structural assertions passed; ${htmlCount} standalone HTML pages verified`);
 console.log(`aporia: ${contrast.size} WCAG pairs passed`);

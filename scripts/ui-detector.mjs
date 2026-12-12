@@ -60,12 +60,20 @@ export function detect(text, file) {
   });
   for (const m of text.matchAll(PAIR)) {
     const [, prop, , value] = m;
-    const v = value.trim();
-    if (v.startsWith('var(')) continue;
+    // Strip simple var(--name) references: a raw token beside one still counts.
+    const v = value.trim().replace(/var\(\s*--[\w-]+\s*\)/g, ' ');
     if (COLOR_PROPS.test(prop) || camelColor.test(prop)) {
       if (RAW_COLOR.test(v)) push(m.index, 'raw-value');
     } else if (SPACING_PROPS.test(prop) || camelSpacing.test(prop)) {
       if (RAW_PX.test(v)) push(m.index, 'raw-value');
+    }
+  }
+  for (const m of text.matchAll(/([a-zA-Z-]+)\s*:\s*var\(\s*--[\w-]+,\s*([^)]*)\)/g)) {
+    const [, prop, fallback] = m;
+    if (COLOR_PROPS.test(prop) || camelColor.test(prop)) {
+      if (RAW_COLOR.test(fallback)) push(m.index, 'raw-value');
+    } else if (SPACING_PROPS.test(prop) || camelSpacing.test(prop)) {
+      if (RAW_PX.test(fallback)) push(m.index, 'raw-value');
     }
   }
   // PAIR stops values at commas, so colour functions (rgb(1,2,3)) need their own scan.
@@ -80,8 +88,10 @@ export function detect(text, file) {
     const [, attrs, inner] = m;
     if (/aria-label|aria-labelledby|\btitle\s*=/i.test(attrs)) continue;
     const textContent = inner.replace(/<[^>]*>/g, '').trim();
-    const iconOnly = !textContent && (/<svg|<img|<i[\s>]|\bicon\b/i.test(inner) || inner.trim() === '');
-    if (iconOnly) push(m.index, 'icon-button-name');
+    const named = /<img[^>]*\balt\s*=\s*["'][^"']+["']/i.test(inner)
+      || /<(?:svg|img)[^>]*\b(?:aria-label|aria-labelledby|title)\s*=/i.test(inner)
+      || /<svg[^>]*>[\s\S]*?<title>[^<]+<\/title>/i.test(inner);
+    if (!textContent && !named) push(m.index, 'icon-button-name');
   }
   const motion = /\b(?:animation|transition)(?:-[\w-]+)?\s*:|@keyframes\b/.exec(text);
   if (motion && !text.includes('prefers-reduced-motion')) push(motion.index, 'reduced-motion');
@@ -101,18 +111,26 @@ export function ledgerSchema() {
 export function validateLedger(ledger) {
   const errors = [];
   const schema = ledgerSchema();
-  if (typeof ledger !== 'object' || ledger === null || !Array.isArray(ledger.entries)) {
+  if (typeof ledger !== 'object' || ledger === null || Array.isArray(ledger) || !Array.isArray(ledger.entries)) {
     return ['ledger must be an object with an entries array'];
   }
-  const fields = schema.$defs.entry.required;
-  const types = schema.$defs.entry.properties;
+  for (const key of Object.keys(ledger)) {
+    if (key !== 'entries') errors.push(`unknown top-level field ${key}`);
+  }
+  const entrySchema = schema.$defs.entry;
+  const fields = entrySchema.required;
+  const types = entrySchema.properties;
+  const findingSchema = types.findings.items;
   ledger.entries.forEach((entry, i) => {
+    if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
+      errors.push(`entries[${i}] must be an object`);
+      return;
+    }
     for (const field of fields) {
       if (!(field in entry)) { errors.push(`entries[${i}] missing ${field}`); continue; }
       const value = entry[field];
-      if (field === 'findings') {
-        if (!Array.isArray(value)) errors.push(`entries[${i}].findings must be an array`);
-      } else if (types[field]?.type === 'boolean' && typeof value !== 'boolean') {
+      if (field === 'findings') continue;
+      if (types[field]?.type === 'boolean' && typeof value !== 'boolean') {
         errors.push(`entries[${i}].${field} must be boolean`);
       } else if (types[field]?.type === 'string' && typeof value !== 'string') {
         errors.push(`entries[${i}].${field} must be string`);
@@ -121,12 +139,35 @@ export function validateLedger(ledger) {
     for (const key of Object.keys(entry)) {
       if (!(key in types)) errors.push(`entries[${i}] unknown field ${key}`);
     }
+    if ('findings' in entry) {
+      if (!Array.isArray(entry.findings)) {
+        errors.push(`entries[${i}].findings must be an array`);
+      } else {
+        entry.findings.forEach((finding, j) => {
+          const at = `entries[${i}].findings[${j}]`;
+          if (typeof finding !== 'object' || finding === null || Array.isArray(finding)) {
+            errors.push(`${at} must be an object`);
+            return;
+          }
+          for (const field of findingSchema.required) {
+            if (!(field in finding)) errors.push(`${at} missing ${field}`);
+          }
+          for (const key of Object.keys(finding)) {
+            if (!(key in findingSchema.properties)) errors.push(`${at} unknown field ${key}`);
+          }
+          if ('file' in finding && typeof finding.file !== 'string') errors.push(`${at}.file must be string`);
+          if ('rule' in finding && typeof finding.rule !== 'string') errors.push(`${at}.rule must be string`);
+          if ('fix' in finding && typeof finding.fix !== 'string') errors.push(`${at}.fix must be string`);
+          if ('line' in finding && (!Number.isInteger(finding.line) || finding.line < 1)) errors.push(`${at}.line must be an integer >= 1`);
+        });
+      }
+    }
   });
   return errors;
 }
 
 export function upsertEntry(ledger, entry) {
-  const entries = Array.isArray(ledger?.entries) ? ledger.entries : [];
+  const entries = Array.isArray(ledger?.entries) ? [...ledger.entries] : [];
   const at = entries.findIndex(e => e.surface === entry.surface);
   if (at >= 0) entries[at] = { ...entries[at], ...entry };
   else entries.push(entry);
@@ -140,10 +181,13 @@ function updateLedger(ledgerPath, scanned) {
     let ledger = { entries: [] };
     if (fs.existsSync(ledgerPath)) ledger = JSON.parse(fs.readFileSync(ledgerPath, 'utf8'));
     for (const { surface, findings } of scanned) {
-      ledger = upsertEntry(ledger, {
-        surface, captured: false, reviewed: false, evidence: surface,
+      const entry = {
+        surface, evidence: surface,
         findings: findings.map(({ file, line, rule, fix }) => ({ file, line, rule, fix })),
-      });
+      };
+      // New entries start captured/reviewed false; existing marks are preserved.
+      if (!ledger.entries.some(e => e.surface === surface)) Object.assign(entry, { captured: false, reviewed: false });
+      ledger = upsertEntry(ledger, entry);
     }
     fs.mkdirSync(path.dirname(path.resolve(ledgerPath)), { recursive: true });
     fs.writeFileSync(ledgerPath, `${JSON.stringify(ledger, null, 2)}\n`);
