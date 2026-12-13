@@ -75,6 +75,7 @@ export function detect(text, file) {
     }
   }
   // Balanced scan: a [^)]* capture stops at rgb()/hsl() inside the fallback.
+  // shortcut: parentheses inside comments or strings are counted, so a fallback after such a '(' is missed; upgrade to a comment/string-aware scan if real stylesheets hit it.
   for (const m of text.matchAll(/([a-zA-Z-]+)\s*:\s*var\(\s*--[\w-]+,/g)) {
     const [, prop] = m;
     const start = m.index + m[0].length;
@@ -104,7 +105,7 @@ export function detect(text, file) {
     const [, attrs, inner] = m;
     if (/aria-label|aria-labelledby|\btitle\s*=/i.test(attrs)) continue;
     const textContent = inner.replace(/<[^>]*>/g, '').trim();
-    const named = /<img[^>]*\balt\s*=\s*\{?\s*["'][^"']+["']/i.test(inner)
+    const named = /<img[^>]*\balt\s*=\s*\{?\s*["'][^"'\s][^"']*["']/i.test(inner)
       || /<(?:svg|img)[^>]*\b(?:aria-label|aria-labelledby|title)\s*=/i.test(inner)
       || /<svg[^>]*>[\s\S]*?<title>[^<]+<\/title>/i.test(inner);
     if (!textContent && !named) push(m.index, 'icon-button-name');
