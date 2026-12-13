@@ -440,12 +440,25 @@ try {
     ok(liveRun.stderr.includes('cannot lock'), '--mark on a live holder lock reports cannot lock');
     eq(fs.existsSync(liveLedgerPath), false, '--mark on a live holder lock writes no ledger');
     ok(fs.existsSync(liveLockPath), '--mark on a live holder lock leaves the lock in place');
+    const ownPidLockPath = path.join(tmpDir, 'own-pid.lock');
+    fs.writeFileSync(ownPidLockPath, `${process.pid}\n`);
+    fs.utimesSync(ownPidLockPath, staleTime, staleTime);
+    eq(detector.lockIsStale(ownPidLockPath, fs.statSync(ownPidLockPath)), true, 'aged lock holding the current pid is stale');
+    eq(detector.lockIsStale(liveLockPath, fs.statSync(liveLockPath)), false, 'aged lock holding a live foreign pid is not stale');
   } finally { sleeper.kill(); }
   const danglingLedgerPath = path.join(tmpDir, 'dangling-ledger.json');
   fs.symlinkSync(path.join(tmpDir, 'missing-target'), danglingLedgerPath + '.lock');
   const danglingRun = spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--mark', 'captured', '--ledger', danglingLedgerPath, '--surface', badPath], { encoding: 'utf8', timeout: 20000 });
-  eq(danglingRun.status, 2, '--mark on a dangling symlink lock exits 2');
-  ok(danglingRun.stderr.includes('cannot lock'), '--mark on a dangling symlink lock reports cannot lock');
+  eq(danglingRun.status, 0, '--mark reclaims a dangling symlink lock once it ages out');
+  eq(JSON.parse(fs.readFileSync(danglingLedgerPath, 'utf8')).entries.map(e => e.surface), [badPath], '--mark on an aged-out dangling symlink records the entry');
+  eq(fs.readdirSync(tmpDir).filter(name => name.startsWith('dangling-ledger.json.lock')), [], '--mark on an aged-out dangling symlink leaves no lock file');
+  const agedDanglingLedgerPath = path.join(tmpDir, 'aged-dangling-ledger.json');
+  fs.symlinkSync(path.join(tmpDir, 'missing-aged-target'), agedDanglingLedgerPath + '.lock');
+  fs.lutimesSync(agedDanglingLedgerPath + '.lock', staleTime, staleTime);
+  const agedDanglingRun = spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--mark', 'captured', '--ledger', agedDanglingLedgerPath, '--surface', badPath], { encoding: 'utf8', timeout: 20000 });
+  eq(agedDanglingRun.status, 0, '--mark reclaims an aged dangling symlink lock');
+  eq(JSON.parse(fs.readFileSync(agedDanglingLedgerPath, 'utf8')).entries.map(e => e.surface), [badPath], '--mark on an aged dangling symlink records the entry');
+  eq(fs.readdirSync(tmpDir).filter(name => name.startsWith('aged-dangling-ledger.json.lock')), [], '--mark on an aged dangling symlink leaves no lock file');
   const mixedLedgerPath = path.join(tmpDir, 'mixed-ledger.json');
   const mixedMarkSurfaces = Array.from({ length: 6 }, (_, i) => `mixed-mark-${i}.html`);
   const mixedHookFiles = Array.from({ length: 6 }, (_, i) => path.join(tmpDir, `mixed-bad-${i}.html`));
