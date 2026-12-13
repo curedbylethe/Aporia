@@ -21,8 +21,9 @@ Do:
 3. Apply the rubric: focus visible, state named in text not colour
    alone, narrow layout, long labels, reduced motion where the
    host supports it.
-4. Mark each surface reviewed in the ledger:
-   `node scripts/ui-detector.mjs --mark reviewed --surface <state>
+4. Mark each surface reviewed in the ledger, by the surface path as
+   recorded by the hook:
+   `node scripts/ui-detector.mjs --mark reviewed --surface <surface>
    --evidence <path> --ledger surface-ledger.json`, with the
    evidence path a finding refers to.
 
