@@ -369,6 +369,18 @@ try {
   const emptyEvidenceRun = spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--mark', 'captured', '--ledger', markLedgerPath, '--surface', badPath, '--evidence', ''], { encoding: 'utf8' });
   eq(emptyEvidenceRun.status, 0, '--mark with empty --evidence exits 0');
   eq(JSON.parse(fs.readFileSync(markLedgerPath, 'utf8')).entries[0].evidence, 'captures/panel-desktop.png', '--mark with empty --evidence preserves the recorded path');
+  const beforeValueless = fs.readFileSync(markLedgerPath, 'utf8');
+  const valuelessRun = spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--mark', 'reviewed', '--ledger', markLedgerPath, '--surface', badPath, '--evidence'], { encoding: 'utf8' });
+  ok(valuelessRun.status !== 0, '--mark rejects a valueless --evidence');
+  const flagEvidenceRun = spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--mark', 'reviewed', '--evidence', '--ledger', markLedgerPath, '--surface', badPath], { encoding: 'utf8' });
+  ok(flagEvidenceRun.status !== 0, '--mark rejects --evidence followed by a flag');
+  eq(fs.readFileSync(markLedgerPath, 'utf8'), beforeValueless, 'rejected --evidence leaves the ledger unchanged');
+  const nonBooleanPath = path.join(tmpDir, 'nonboolean-mark.json');
+  const nonBooleanText = JSON.stringify({ entries: [{ surface: 'a.html', captured: 'yes', reviewed: false, evidence: 'e.png' }] });
+  fs.writeFileSync(nonBooleanPath, nonBooleanText);
+  const nonBooleanRun = spawnSync(process.execPath, [path.join(root, 'scripts/ui-detector.mjs'), '--mark', 'reviewed', '--ledger', nonBooleanPath, '--surface', 'a.html'], { encoding: 'utf8' });
+  ok(nonBooleanRun.status !== 0, '--mark refuses an entry whose other flag is not boolean');
+  eq(fs.readFileSync(nonBooleanPath, 'utf8'), nonBooleanText, '--mark non-boolean failure leaves the ledger unchanged');
   const invalidLedgerPath = path.join(tmpDir, 'invalid-mark.json');
   const invalidLedgerText = JSON.stringify({ entries: [{ surface: 'a.html', captured: false, reviewed: false, evidence: 'e.png', bogus: 1 }] });
   fs.writeFileSync(invalidLedgerPath, invalidLedgerText);

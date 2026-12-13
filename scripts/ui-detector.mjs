@@ -198,8 +198,8 @@ export function markEntry(ledger, surface, mark, evidence) {
   const entries = Array.isArray(ledger?.entries) ? ledger.entries.filter(e => e && typeof e === 'object' && !Array.isArray(e)) : [];
   const apply = (existing) => {
     const entry = { ...existing, evidence: evidence ?? (typeof existing.evidence === 'string' ? existing.evidence : surface) };
-    entry.captured = mark === 'captured' ? true : (typeof existing.captured === 'boolean' ? existing.captured : false);
-    entry.reviewed = mark === 'reviewed' ? true : (typeof existing.reviewed === 'boolean' ? existing.reviewed : false);
+    entry.captured = mark === 'captured' ? true : existing.captured;
+    entry.reviewed = mark === 'reviewed' ? true : existing.reviewed;
     return entry;
   };
   let found = false;
@@ -361,7 +361,9 @@ function main(argv) {
     const value = (name) => { const v = flag(name); return v && !v.startsWith('--') ? v : undefined; };
     const markLedger = value('--ledger');
     const surface = value('--surface');
-    if (!['captured', 'reviewed'].includes(mark) || !markLedger || !surface) {
+    const evidence = flag('--evidence');
+    if (!['captured', 'reviewed'].includes(mark) || !markLedger || !surface
+      || (args.includes('--evidence') && (evidence === undefined || evidence.startsWith('--')))) {
       console.error('usage: ui-detector.mjs --mark captured|reviewed --ledger <path> --surface <path> [--evidence <path>]');
       return 2;
     }
