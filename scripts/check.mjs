@@ -483,6 +483,10 @@ ok(read('packages/agent-skill/skills/aporia-implement/SKILL.md').includes('--mar
 ok(read('packages/agent-skill/skills/aporia-review/SKILL.md').includes('--mark reviewed'), 'review skill marks reviewed');
 ok(read('packages/agent-skill/skills/aporia-implement/SKILL.md').includes('--evidence <path>'), 'implement skill passes the evidence path to --mark');
 ok(read('packages/agent-skill/skills/aporia-review/SKILL.md').includes('--evidence <path>'), 'review skill passes the evidence path to --mark');
+ok(read('packages/agent-skill/skills/aporia-implement/SKILL.md').includes('--surface <surface>'), 'implement skill passes the recorded surface path to --mark');
+ok(read('packages/agent-skill/skills/aporia-review/SKILL.md').includes('--surface <surface>'), 'review skill passes the recorded surface path to --mark');
+ok(!read('packages/agent-skill/skills/aporia-implement/SKILL.md').includes('--surface <state>'), 'implement skill does not pass a state name as the surface');
+ok(!read('packages/agent-skill/skills/aporia-review/SKILL.md').includes('--surface <state>'), 'review skill does not pass a state name as the surface');
 ok(read('scripts/package-skill.mjs').includes("cpSync('adapters'"), 'package-skill ships adapters');
 ok(read('scripts/package-skill.mjs').includes("cpSync('scripts/ui-detector.mjs'"), 'package-skill ships the detector');
 ok(read('scripts/package-skill.mjs').includes("cpSync('scripts/surface-ledger.schema.json'"), 'package-skill ships the ledger schema');
