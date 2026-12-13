@@ -266,6 +266,7 @@ ok(detector.validateLedger({ entries: [null] }).length > 0, 'surface ledger reje
 eq(detector.detect('<button><img alt="Close"></button>', 'x.html'), [], 'icon button with img alt text passes');
 eq(detector.detect('<button><img alt={"Close"} /></button>', 'x.tsx'), [], 'icon button with JSX expression img alt text passes');
 eq(detector.detect("<button><img alt={'Close'} /></button>", 'x.tsx'), [], 'icon button with single-quoted JSX expression img alt text passes');
+ok(detector.detect('<button><img alt={" "} /></button>', 'x.tsx').some(f => f.rule === 'icon-button-name'), 'JSX icon button with whitespace-only img alt is flagged');
 ok(detector.detect('<button onClick={x}><Plus/></button>', 'x.tsx').some(f => f.rule === 'icon-button-name'), 'JSX icon button without a name is flagged');
 ok(detector.detect('<button onClick={() => close()}><Plus/></button>', 'x.tsx').some(f => f.rule === 'icon-button-name'), 'JSX icon button with an arrow-function prop is flagged');
 ok(detector.detect('<button onClick={() => close()}><svg></svg></button>', 'x.tsx').some(f => f.rule === 'icon-button-name'), 'JSX svg button with an arrow-function prop is flagged');
