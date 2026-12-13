@@ -217,13 +217,32 @@ const LOCK_WAIT_MS = 5000;
 const LOCK_POLL_MS = 10;
 const LOCK_STALE_MS = 5000;
 
-function lockIsStale(lockPath, stat) {
+export function lockIsStale(lockPath, stat) {
   if (Date.now() - stat.mtimeMs <= LOCK_STALE_MS) return false;
   const pid = Number(fs.readFileSync(lockPath, 'utf8').trim());
-  if (!Number.isInteger(pid) || pid <= 0) return true;
+  if (!Number.isInteger(pid) || pid <= 0 || pid === process.pid) return true;
   try { process.kill(pid, 0); return false; } catch (error) {
     return error.code === 'ESRCH' || error.code === 'EINVAL';
   }
+}
+
+// Move the named lock aside, verify it is still the file the caller
+// identified, then unlink the aside name. Renaming first means a successor's
+// fresh lock at lockPath can never be unlinked by a stale check or a release
+// that identified the previous lock file.
+function removeLockFile(lockPath, ino, mtimeMs) {
+  const asidePath = `${lockPath}.aside-${process.pid}-${crypto.randomUUID()}`;
+  try { fs.renameSync(lockPath, asidePath); } catch { return false; }
+  try {
+    const aside = fs.lstatSync(asidePath);
+    if (aside.ino === ino && (mtimeMs === undefined || aside.mtimeMs === mtimeMs)) {
+      fs.unlinkSync(asidePath);
+      return true;
+    }
+  } catch { /* fall through to restore */ }
+  try { fs.linkSync(asidePath, lockPath); } catch { /* a new lock took the path */ }
+  try { fs.unlinkSync(asidePath); } catch { /* ignore */ }
+  return false;
 }
 
 function acquireLedgerLock(ledgerPath) {
@@ -231,24 +250,38 @@ function acquireLedgerLock(ledgerPath) {
   fs.mkdirSync(path.dirname(path.resolve(ledgerPath)), { recursive: true });
   const deadline = Date.now() + LOCK_WAIT_MS;
   for (;;) {
+    const tmpPath = `${lockPath}.tmp-${process.pid}-${crypto.randomUUID()}`;
     try {
-      const fd = fs.openSync(lockPath, 'wx');
-      try { fs.writeSync(fd, `${process.pid}\n`); } catch (error) {
+      const fd = fs.openSync(tmpPath, 'wx');
+      try {
+        fs.writeSync(fd, `${process.pid}\n`);
+        fs.linkSync(tmpPath, lockPath);
+      } catch (error) {
         try { fs.closeSync(fd); } catch { /* ignore */ }
-        try { fs.unlinkSync(lockPath); } catch { /* ignore */ }
+        try { fs.unlinkSync(tmpPath); } catch { /* ignore */ }
         throw error;
       }
+      try { fs.unlinkSync(tmpPath); } catch { /* ignore */ }
       return { fd, lockPath };
     } catch (error) {
       if (error.code !== 'EEXIST') throw error;
     }
+    let brokeStale = false;
     try {
       const stat = fs.statSync(lockPath);
       if (lockIsStale(lockPath, stat)) {
         const again = fs.statSync(lockPath);
-        if (again.ino === stat.ino && again.mtimeMs === stat.mtimeMs) fs.unlinkSync(lockPath);
+        if (again.ino === stat.ino && again.mtimeMs === stat.mtimeMs) brokeStale = removeLockFile(lockPath, stat.ino, stat.mtimeMs);
       }
-    } catch { /* fall through to deadline and poll */ }
+    } catch {
+      // A dangling symlink can never be a held lock (holders create regular
+      // files); break it once aged instead of polling to the deadline.
+      try {
+        const lst = fs.lstatSync(lockPath);
+        if (lst.isSymbolicLink() && Date.now() - lst.mtimeMs > LOCK_STALE_MS) brokeStale = removeLockFile(lockPath, lst.ino, lst.mtimeMs);
+      } catch { /* fall through to deadline and poll */ }
+    }
+    if (brokeStale) continue;
     if (Date.now() > deadline) {
       const error = new Error(`timed out waiting for ledger lock ${lockPath}`);
       error.code = 'LEDGER_LOCK_TIMEOUT';
@@ -262,7 +295,7 @@ function withLedgerLock(ledgerPath, write) {
   const { fd, lockPath } = acquireLedgerLock(ledgerPath);
   try { return write(); } finally {
     try {
-      if (fs.statSync(lockPath).ino === fs.fstatSync(fd).ino) fs.unlinkSync(lockPath);
+      removeLockFile(lockPath, fs.fstatSync(fd).ino);
     } catch { /* ignore */ }
     try { fs.closeSync(fd); } catch { /* ignore */ }
   }
